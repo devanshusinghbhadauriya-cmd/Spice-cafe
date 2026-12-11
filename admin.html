@@ -41,6 +41,22 @@
     }
     .pin-card h1 { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--navy); }
 
+    .bill-alert-banner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
+      color: var(--navy);
+      padding: 11px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-bottom: 2px solid var(--navy);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
     .admin-header {
       background: radial-gradient(circle at top, #152C4E 0%, var(--navy) 100%);
       color: var(--gold-light);
@@ -55,7 +71,7 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: var(--cream-card);
       border-bottom: 1px solid rgba(200,162,83,0.45);
       position: sticky;
@@ -65,19 +81,38 @@
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      flex: 1;
       white-space: nowrap;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 99px;
       border: 1.2px solid var(--gold);
       background: var(--cream);
       color: var(--navy);
       font-family: 'Cormorant Garamond', serif;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
     }
     .tab-btn.active { background: var(--navy); color: var(--gold-light); }
+
+    .badge-pill {
+      display: inline-block;
+      background: #9A742C;
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 99px;
+      margin-left: 4px;
+    }
+    .badge-alert {
+      background: #b91c1c;
+      color: #fff;
+      animation: pulseBadge 1.2s infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
 
     .container { max-width: 560px; margin: 0 auto; padding: 14px 16px; }
     .card {
@@ -88,14 +123,13 @@
       margin-bottom: 12px;
       box-shadow: 0 3px 10px rgba(11, 25, 44, 0.05);
     }
-    /* Golden Highlight Box for Final Bill Requests */
     .bill-golden-card {
       background: linear-gradient(135deg, #FFF8E6 0%, #F7E7BE 100%);
       border: 2px solid #B88E3D;
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(184, 142, 61, 0.25);
+      box-shadow: 0 6px 18px rgba(184, 142, 61, 0.28);
     }
     .section-title {
       font-family: 'Cormorant Garamond', serif;
@@ -103,6 +137,31 @@
       font-weight: 700;
       color: var(--navy);
       margin-bottom: 10px;
+    }
+
+    .hist-pills { display: flex; gap: 8px; margin-bottom: 12px; }
+    .hist-pill {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.2px solid var(--gold);
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .hist-pill.active { background: var(--navy); color: var(--gold-light); }
+    .summary-strip {
+      display: flex;
+      justify-content: space-around;
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
     }
 
     input, select {
@@ -128,14 +187,15 @@
       cursor: pointer;
     }
     .btn-gold {
+      width: 100%;
       background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
       color: var(--navy);
       border: 1px solid #FFF2CC;
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: 99px;
       font-family: 'Cormorant Garamond', serif;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       cursor: pointer;
     }
 
@@ -155,7 +215,7 @@
     .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
     .table-tag { background: var(--navy); color: var(--gold-light); border: 1px solid var(--gold); padding: 3px 12px; border-radius: 99px; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 0.98rem; }
     .order-meta { font-size: 0.85rem; font-weight: 700; color: #9A742C; }
-    .order-body { font-size: 0.92rem; color: var(--text-dark); margin-bottom: 12px; line-height: 1.45; background: #fff; padding: 10px; border-radius: 10px; border: 1px solid rgba(200,162,83,0.3); }
+    .order-body { font-size: 0.9rem; color: var(--text-dark); margin-bottom: 10px; line-height: 1.5; background: #fff; padding: 10px; border-radius: 10px; border: 1px solid rgba(200,162,83,0.3); }
 
     .dish-edit-row { display: flex; gap: 10px; align-items: center; }
     .dish-thumb { width: 58px; height: 58px; border-radius: 10px; border: 1.5px solid var(--gold); object-fit: cover; flex-shrink: 0; }
@@ -167,39 +227,81 @@
   <div id="pin-screen">
     <div class="pin-card">
       <h1>Royal Management</h1>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter 4-Digit Owner PIN (Default: 2580)</p>
-      <input type="password" id="pin-box" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
-      <button class="btn-royal" onclick="unlockAdmin()">Unlock Kitchen & Menu</button>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter 4-Digit Owner PIN</p>
+      <input type="password" id="pin-box" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
+      <button type="button" class="btn-royal" onclick="unlockAdmin()">Unlock Kitchen & Menu</button>
     </div>
   </div>
 
   <div id="dashboard" style="display:none;">
+    <div id="global-bill-banner" class="bill-alert-banner" onclick="showTab('pending')"></div>
+
     <div class="admin-header">
       <h1>Spice Garden Cafe</h1>
       <p>Owner Control & Live Kitchen Counter</p>
+      <button type="button" onclick="playOrderChime()" style="margin-top:8px; background:rgba(200,162,83,0.2); border:1px solid var(--gold); color:var(--gold-light); padding:4px 12px; border-radius:99px; font-size:0.75rem; cursor:pointer;">
+        🔔 Test Counter Bell
+      </button>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="t-orders" onclick="showTab('orders')">Live Orders</button>
-      <button class="tab-btn" id="t-menu" onclick="showTab('menu')">Manage Menu</button>
-      <button class="tab-btn" id="t-feedback" onclick="showTab('feedback')">Reviews & Notes</button>
-      <button class="tab-btn" id="t-customers" onclick="showTab('customers')">Customers</button>
+      <button type="button" class="tab-btn active" id="t-orders" onclick="showTab('orders')">New Orders <span class="badge-pill" id="badge-new">0</span></button>
+      <button type="button" class="tab-btn" id="t-pending" onclick="showTab('pending')">Pending Payment <span class="badge-pill" id="badge-pay">0</span></button>
+      <button type="button" class="tab-btn" id="t-history" onclick="showTab('history')">History</button>
+      <button type="button" class="tab-btn" id="t-menu" onclick="showTab('menu')">Menu</button>
+      <button type="button" class="tab-btn" id="t-feedback" onclick="showTab('feedback')">Reviews</button>
+      <button type="button" class="tab-btn" id="t-customers" onclick="showTab('customers')">Guests</button>
     </div>
 
+    <!-- TAB 1: NEW KITCHEN ORDERS -->
     <div class="container" id="sec-orders">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div class="section-title" style="margin:0;">Active Table Orders & Bills</div>
+        <div class="section-title" style="margin:0;">New Kitchen Orders</div>
         <span style="font-size:0.75rem; color:#15803d; font-weight:700;">● Live Syncing</span>
       </div>
       <div id="orders-container">Loading orders...</div>
     </div>
 
+    <!-- TAB 2: PENDING PAYMENT -->
+    <div class="container" id="sec-pending" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="section-title" style="margin:0;">Pending Payment Tables</div>
+        <span style="font-size:0.75rem; color:#9A742C; font-weight:700;">Served & Unpaid</span>
+      </div>
+      <div id="pending-pay-container">Loading pending tables...</div>
+    </div>
+
+    <!-- TAB 3: SALES HISTORY -->
+    <div class="container" id="sec-history" style="display:none;">
+      <div class="section-title">Sales & Order History</div>
+      <div class="hist-pills">
+        <button type="button" class="hist-pill active" id="hp-today" onclick="renderHistory('today')">Today</button>
+        <button type="button" class="hist-pill" id="hp-week" onclick="renderHistory('week')">This Week</button>
+        <button type="button" class="hist-pill" id="hp-month" onclick="renderHistory('month')">This Month</button>
+      </div>
+
+      <div class="summary-strip">
+        <div>
+          <div style="font-size:0.75rem; color:#D8C7A1;">TOTAL ORDERS</div>
+          <div style="font-size:1.3rem; font-weight:700;" id="hist-count">0</div>
+        </div>
+        <div style="border-left:1px solid rgba(200,162,83,0.4);"></div>
+        <div>
+          <div style="font-size:0.75rem; color:#D8C7A1;">FOOD SALES</div>
+          <div style="font-size:1.3rem; font-weight:700;" id="hist-revenue">₹0</div>
+        </div>
+      </div>
+
+      <div id="history-list">Loading history...</div>
+    </div>
+
+    <!-- TAB 4: MANAGE MENU -->
     <div class="container" id="sec-menu" style="display:none;">
       <div class="card">
         <div class="section-title">Manage Food Categories</div>
         <div style="display:flex; gap:6px; margin-bottom:10px;">
           <input type="text" id="new-cat-name" placeholder="New Category (e.g. Mocktails, Chinese)" style="margin:0;" />
-          <button onclick="addCategory()" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:0 16px; border-radius:10px; font-weight:700; white-space:nowrap;">+ Add</button>
+          <button type="button" onclick="addCategory()" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:0 16px; border-radius:10px; font-weight:700; white-space:nowrap;">+ Add</button>
         </div>
         <div id="cat-chips-box"></div>
       </div>
@@ -212,24 +314,26 @@
         <input type="number" id="add-price" placeholder="Price in ₹ (e.g. 65)" />
         <input type="file" id="add-file" accept="image/*" onchange="pickNewPhoto(this)" style="padding:8px; background:#fff;" />
         <img id="add-preview" style="display:none; width:65px; height:65px; border-radius:10px; border:1.5px solid var(--gold); object-fit:cover; margin-bottom:10px;" />
-        <button class="btn-royal" onclick="addNewDish()">Add Dish to Customer Menu</button>
+        <button type="button" class="btn-royal" onclick="addNewDish()">Add Dish to Customer Menu</button>
       </div>
 
       <div class="section-title" style="margin-top:16px;">Edit Menu, Prices & Stock</div>
       <div id="menu-admin-list"></div>
     </div>
 
+    <!-- TAB 5: REVIEWS -->
     <div class="container" id="sec-feedback" style="display:none;">
       <div class="card">
         <div class="section-title">Google Maps Review Link (For 4–5★ Guests)</div>
         <input type="text" id="google-link-input" placeholder="Paste Google Review URL here..." />
-        <button class="btn-royal" onclick="saveGoogleLink()">Save Google Review Link</button>
+        <button type="button" class="btn-royal" onclick="saveGoogleLink()">Save Google Review Link</button>
       </div>
 
       <div class="section-title" style="margin-top:14px;">Manager Private Notes (1–3 Star Ratings)</div>
       <div id="feedback-list">Loading feedbacks...</div>
     </div>
 
+    <!-- TAB 6: CUSTOMERS -->
     <div class="container" id="sec-customers" style="display:none;">
       <div class="section-title">Saved Guest WhatsApp Numbers</div>
       <div id="customers-list">Loading numbers...</div>
@@ -240,30 +344,77 @@
   const OWNER_PIN = "2580";
   const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&q=80";
   const DEFAULT_CATS = ["Starters", "Main Course", "Roti & Breads", "Rice & Biryani", "Beverages"];
+  const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
+  let allOrdersCache = {};
+  let currentHistoryPeriod = "today";
   let menuData = {};
   let categoriesList = [];
-  let lastOrderCount = -1;
+  let lastNewOrderCount = -1;
+  let lastBillReqCount = -1;
   window.pickedImg = "";
 
-  if (sessionStorage.getItem("sg_admin_ok") === "true") {
-    document.getElementById("pin-screen").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
-    startDashboard();
+  function playOrderChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+      const notes = [880, 1174.66, 1318.51];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.2);
+        gain.gain.setValueAtTime(1.0, ctx.currentTime + i * 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.2 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.2);
+        osc.stop(ctx.currentTime + i * 0.2 + 0.46);
+      });
+    } catch (e) {}
+  }
+
+  function playBillRequestBell() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+      const notes = [1046.5, 1567.98, 1046.5, 1567.98];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+        gain.gain.setValueAtTime(0.45, ctx.currentTime + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.18 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.18);
+        osc.stop(ctx.currentTime + i * 0.18 + 0.36);
+      });
+    } catch (e) {}
   }
 
   function unlockAdmin() {
     const val = document.getElementById("pin-box").value.trim();
     if (val === OWNER_PIN) {
-      sessionStorage.setItem("sg_admin_ok", "true");
+      try { sessionStorage.setItem("sg_admin_ok", "true"); } catch (e) {}
       document.getElementById("pin-screen").style.display = "none";
       document.getElementById("dashboard").style.display = "block";
+      playOrderChime();
       startDashboard();
     } else {
       alert("Incorrect PIN!");
       document.getElementById("pin-box").value = "";
     }
   }
+
+  document.getElementById("pin-box").addEventListener("keyup", function(e) {
+    if (e.key === "Enter" || this.value.length === 4) unlockAdmin();
+  });
 
   function startDashboard() {
     loadOrders();
@@ -275,11 +426,22 @@
     setInterval(loadOrders, 4000);
   }
 
+  try {
+    if (sessionStorage.getItem("sg_admin_ok") === "true") {
+      document.getElementById("pin-screen").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+      startDashboard();
+    }
+  } catch (e) {}
+
   function showTab(name) {
-    ["orders", "menu", "feedback", "customers"].forEach(t => {
-      document.getElementById(`t-${t}`).classList.toggle("active", t === name);
-      document.getElementById(`sec-${t}`).style.display = t === name ? "block" : "none";
+    ["orders", "pending", "history", "menu", "feedback", "customers"].forEach(t => {
+      const tabEl = document.getElementById("t-" + t);
+      const secEl = document.getElementById("sec-" + t);
+      if (tabEl) tabEl.classList.toggle("active", t === name);
+      if (secEl) secEl.style.display = t === name ? "block" : "none";
     });
+    if (name === "history") renderHistory(currentHistoryPeriod);
     if (name === "menu") { loadCategories(); loadMenu(); }
     if (name === "feedback") { loadGoogleLink(); loadFeedbacks(); }
     if (name === "customers") loadCustomers();
@@ -302,12 +464,9 @@
   function renderCategoryUI() {
     const chips = document.getElementById("cat-chips-box");
     const select = document.getElementById("add-cat");
-    chips.innerHTML = categoriesList.map((c, idx) => `
-      <span class="cat-chip">
-        ${c}
-        <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span>
-      </span>
-    `).join("");
+    chips.innerHTML = categoriesList.map((c, idx) =>
+      `<span class="cat-chip">${c} <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span></span>`
+    ).join("");
     select.innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join("");
   }
 
@@ -320,12 +479,12 @@
     await fetch(`${DB_URL}/categories.json`, { method: "PUT", body: JSON.stringify(categoriesList) });
     inp.value = "";
     renderCategoryUI();
-    alert(`Category "${val}" added!`);
+    alert("Category added!");
   }
 
   async function deleteCategory(idx) {
     if (categoriesList.length <= 1) return alert("At least one category must remain.");
-    if (!confirm(`Remove category "${categoriesList[idx]}"?`)) return;
+    if (!confirm("Remove this category?")) return;
     categoriesList.splice(idx, 1);
     await fetch(`${DB_URL}/categories.json`, { method: "PUT", body: JSON.stringify(categoriesList) });
     renderCategoryUI();
@@ -366,86 +525,227 @@
     loadMenu();
     alert("Photo updated!");
   }
-
-  // LIVE ORDERS & GOLDEN BILL REQUESTS
-  async function loadOrders() {
+    async function loadOrders() {
     try {
       const res = await fetch(`${DB_URL}/orders.json`);
-      const data = await res.json();
-      const box = document.getElementById("orders-container");
-      if (!data) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No orders yet.</div>`;
-        return;
-      }
-      const keys = Object.keys(data).reverse();
-      const activeKeys = keys.filter(k => data[k].status !== "Done" && data[k].status !== "Paid");
+      const data = (await res.json()) || {};
+      allOrdersCache = data;
+      const now = Date.now();
 
-      if (lastOrderCount !== -1 && activeKeys.length > lastOrderCount) playDing();
-      lastOrderCount = activeKeys.length;
+      const recentKeys = Object.keys(data).reverse().filter(k => {
+        const ts = data[k] && data[k].createdAt;
+        return ts && (now - ts <= TWO_HOURS_MS);
+      });
 
-      if (activeKeys.length === 0) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">All table orders & bills are cleared!</div>`;
-        return;
-      }
+      const newFoodKeys = recentKeys.filter(k => data[k].type !== "BILL_REQUEST" && data[k].status === "Pending");
 
-      box.innerHTML = activeKeys.map(k => {
+      const tableMap = {};
+      recentKeys.slice().reverse().forEach(k => {
         const o = data[k];
-        const guestInfo = o.guestName ? ` • ${o.guestName}` : "";
-        const phoneInfo = o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${o.guestPhone}</div>` : "";
+        if (!o || o.status === "Paid") return;
 
-        // GOLDEN BOX FOR FINAL BILL REQUESTS
-        if (o.type === "BILL_REQUEST") {
-          const isBillSent = o.status === "BillSent";
+        const isServedFood = (o.type !== "BILL_REQUEST" && o.status === "Done");
+        const isBillReq = (o.type === "BILL_REQUEST" && (o.status === "Pending" || o.status === "BillSent"));
+
+        if (!isServedFood && !isBillReq) return;
+
+        const tbl = String(o.table);
+        if (!tableMap[tbl]) {
+          tableMap[tbl] = {
+            table: tbl,
+            guestName: o.guestName || "",
+            guestPhone: o.guestPhone || "",
+            itemsList: [],
+            foodTotal: 0,
+            billKey: null,
+            billStatus: null,
+            lastTime: o.time || ""
+          };
+        }
+        if (o.guestName) tableMap[tbl].guestName = o.guestName;
+        if (o.guestPhone) tableMap[tbl].guestPhone = o.guestPhone;
+        tableMap[tbl].lastTime = o.time || "";
+
+        if (isServedFood) {
+          tableMap[tbl].itemsList.push(o.items);
+          tableMap[tbl].foodTotal += (Number(o.total) || 0);
+        }
+        if (isBillReq) {
+          tableMap[tbl].billKey = k;
+          tableMap[tbl].billStatus = o.status;
+        }
+      });
+
+      const pendingTables = Object.values(tableMap);
+      const activeBillRequests = pendingTables.filter(t => t.billKey && t.billStatus === "Pending");
+
+      if (lastNewOrderCount !== -1 && newFoodKeys.length > lastNewOrderCount) playOrderChime();
+      if (lastBillReqCount !== -1 && activeBillRequests.length > lastBillReqCount) playBillRequestBell();
+      lastNewOrderCount = newFoodKeys.length;
+      lastBillReqCount = activeBillRequests.length;
+
+      document.getElementById("badge-new").innerText = newFoodKeys.length;
+      const payBadge = document.getElementById("badge-pay");
+      payBadge.innerText = pendingTables.length;
+      payBadge.classList.toggle("badge-alert", activeBillRequests.length > 0);
+
+      const banner = document.getElementById("global-bill-banner");
+      if (activeBillRequests.length > 0) {
+        const tblNames = activeBillRequests.map(t => "Table #" + t.table).join(", ");
+        banner.style.display = "block";
+        banner.innerHTML = `🔔 ${tblNames} Requested Final Bill! &nbsp;<u>Tap to View & Settle →</u>`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      const ordersBox = document.getElementById("orders-container");
+      if (newFoodKeys.length === 0) {
+        ordersBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No new kitchen orders right now.</div>`;
+      } else {
+        ordersBox.innerHTML = newFoodKeys.map(k => {
+          const o = data[k];
+          const guestInfo = o.guestName ? ` • ${o.guestName}` : "";
+          const phoneInfo = o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${o.guestPhone}</div>` : "";
           return `
-            <div class="bill-golden-card">
+            <div class="card" style="border-left: 5px solid var(--navy);">
               <div class="order-header">
-                <span class="table-tag" style="background:#B88E3D; color:#0B192C;">🧾 REQUEST BILL • Table #${o.table}${guestInfo}</span>
-                <span class="order-meta">${o.time}</span>
+                <span class="table-tag">Table #${o.table}${guestInfo}</span>
+                <span class="order-meta">₹${o.total} • ${o.time}</span>
               </div>
               ${phoneInfo}
-              <div class="order-body" style="border:1px solid #C8A253; font-weight:600;">
-                ${isBillSent ? '💳 Bill slip sent to table — Waiting for Cash/UPI payment' : 'Customer has finished eating and requested the final bill!'}
-              </div>
-              ${!isBillSent
-                ? `<button class="btn-royal" onclick="updateOrderStatus('${k}', 'BillSent')">✓ Bill Ready (Notify Guest to Pay)</button>`
-                : `<button class="btn-gold" onclick="updateOrderStatus('${k}', 'Paid')">✓ Payment Received (Close Table)</button>`
-              }
+              <div class="order-body">${o.items}</div>
+              <button type="button" class="btn-gold" onclick="markOrderServed('${k}')">✓ Mark as Served</button>
             </div>`;
-        }
+        }).join("");
+      }
 
-        // REGULAR FOOD ORDER CARD
-        return `
-          <div class="card" style="border-left: 5px solid var(--navy);">
-            <div class="order-header">
-              <span class="table-tag">Table #${o.table}${guestInfo}</span>
-              <span class="order-meta">₹${o.total} • ${o.time}</span>
-            </div>
-            ${phoneInfo}
-            <div class="order-body">${o.items}</div>
-            <button class="btn-gold" onclick="updateOrderStatus('${k}', 'Done')">✓ Mark Order Served</button>
-          </div>`;
-      }).join("");
+      const payBox = document.getElementById("pending-pay-container");
+      if (pendingTables.length === 0) {
+        payBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No tables with pending payment.</div>`;
+      } else {
+        pendingTables.sort((a, b) => (b.billKey ? 1 : 0) - (a.billKey ? 1 : 0));
+
+        payBox.innerHTML = pendingTables.map(t => {
+          const hasBillReq = Boolean(t.billKey);
+          const isBillSent = t.billStatus === "BillSent";
+          const guestInfo = t.guestName ? ` • ${t.guestName}` : "";
+          const phoneInfo = t.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${t.guestPhone}</div>` : "";
+          const itemsDisplay = t.itemsList.length > 0 ? t.itemsList.join("<br>• ") : "Items served";
+
+          let actionButtons = "";
+          if (hasBillReq && !isBillSent) {
+            actionButtons = `
+              <button type="button" class="btn-royal" style="margin-bottom:8px;" onclick="notifyGuestBillReady('${t.billKey}')">✓ Bill Ready (Notify Guest to Pay)</button>
+              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Direct Payment Received (Close Table)</button>
+            `;
+          } else if (isBillSent) {
+            actionButtons = `
+              <div style="font-size:0.8rem; color:#15803d; font-weight:700; margin-bottom:8px; text-align:center;">💳 Guest notified to pay via Cash/UPI</div>
+              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Payment Received (Close Table #${t.table})</button>
+            `;
+          } else {
+            actionButtons = `
+              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Payment Received (Close Table #${t.table})</button>
+            `;
+          }
+
+          return `
+            <div class="${hasBillReq ? 'bill-golden-card' : 'card'}">
+              <div class="order-header">
+                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#0B192C;' : ''}">
+                  ${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${t.table}${guestInfo}
+                </span>
+                <span class="order-meta">Food: ₹${t.foodTotal} • ${t.lastTime}</span>
+              </div>
+              ${phoneInfo}
+              <div class="order-body">• ${itemsDisplay}</div>
+              ${actionButtons}
+            </div>`;
+        }).join("");
+      }
+
+      if (document.getElementById("sec-history").style.display === "block") {
+        renderHistory(currentHistoryPeriod);
+      }
     } catch (e) {}
   }
 
-  async function updateOrderStatus(key, newStatus) {
+  async function markOrderServed(key) {
     await fetch(`${DB_URL}/orders/${key}.json`, {
       method: "PATCH",
-      body: JSON.stringify({ status: newStatus })
+      body: JSON.stringify({ status: "Done" })
     });
     loadOrders();
   }
 
-  function playDing() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      osc.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.25);
-    } catch (e) {}
+  async function notifyGuestBillReady(billKey) {
+    await fetch(`${DB_URL}/orders/${billKey}.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "BillSent" })
+    });
+    loadOrders();
+  }
+
+  async function settleTable(tableNum) {
+    const res = await fetch(`${DB_URL}/orders.json`);
+    const data = (await res.json()) || {};
+    const updates = {};
+    Object.keys(data).forEach(k => {
+      if (data[k] && String(data[k].table) === String(tableNum) && data[k].status !== "Paid") {
+        updates[`${k}/status`] = "Paid";
+      }
+    });
+    await fetch(`${DB_URL}/orders.json`, {
+      method: "PATCH",
+      body: JSON.stringify(updates)
+    });
+    loadOrders();
+  }
+
+  function renderHistory(period) {
+    currentHistoryPeriod = period;
+    ["today", "week", "month"].forEach(p => {
+      document.getElementById("hp-" + p).classList.toggle("active", p === period);
+    });
+
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const cutoff = period === "today"
+      ? startOfToday.getTime()
+      : (period === "week" ? now - 7 * 24 * 60 * 60 * 1000 : now - 30 * 24 * 60 * 60 * 1000);
+
+    const foodOrders = Object.keys(allOrdersCache).reverse()
+      .map(k => allOrdersCache[k])
+      .filter(o => o && o.type !== "BILL_REQUEST" && o.createdAt && o.createdAt >= cutoff);
+
+    const totalRev = foodOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+    document.getElementById("hist-count").innerText = foodOrders.length;
+    document.getElementById("hist-revenue").innerText = "₹" + totalRev;
+
+    const listBox = document.getElementById("history-list");
+    if (foodOrders.length === 0) {
+      listBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No orders recorded in this period yet.</div>`;
+      return;
+    }
+
+    listBox.innerHTML = foodOrders.map(o => {
+      const dateLabel = o.date ? `${o.date} • ` : "";
+      const badgeColor = o.status === "Paid" ? "#15803d" : (o.status === "Done" ? "#9A742C" : "#1d4ed8");
+      const statusText = o.status === "Paid" ? "Paid" : (o.status === "Done" ? "Served" : "Preparing");
+      return `
+        <div class="card" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <b style="color:var(--navy);">Table #${o.table} ${o.guestName ? `• ${o.guestName}` : ''}</b>
+            <span style="font-weight:700; color:#9A742C;">₹${o.total}</span>
+          </div>
+          <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px;">${o.items}</div>
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
+            <span>${dateLabel}${o.time}</span>
+            <span style="color:${badgeColor}; font-weight:700;">● ${statusText}</span>
+          </div>
+        </div>`;
+    }).join("");
   }
 
   async function loadMenu() {
@@ -471,7 +771,7 @@
                 </div>
                 <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
                   <input type="number" id="p-${id}" value="${d.price}" style="margin:0; padding:6px; width:75px;" />
-                  <button onclick="saveDish('${id}')" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:6px 10px; border-radius:8px; font-weight:700;">Save ₹</button>
+                  <button type="button" onclick="saveDish('${id}')" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:6px 10px; border-radius:8px; font-weight:700;">Save ₹</button>
                   <label style="background:#fff; border:1px solid var(--gold); padding:6px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">📷 Photo
                     <input type="file" accept="image/*" style="display:none;" onchange="changePhoto('${id}', this)" />
                   </label>
@@ -483,10 +783,10 @@
                 ${inStock ? '● Available' : '● Out of Stock'}
               </span>
               <div>
-                <button onclick="toggleStock('${id}', ${!inStock})" style="background:${inStock ? '#fee2e2' : '#dcfce7'}; color:${inStock ? '#b91c1c' : '#15803d'}; border:none; padding:6px 12px; border-radius:99px; font-weight:700; margin-right:6px;">
+                <button type="button" onclick="toggleStock('${id}', ${!inStock})" style="background:${inStock ? '#fee2e2' : '#dcfce7'}; color:${inStock ? '#b91c1c' : '#15803d'}; border:none; padding:6px 12px; border-radius:99px; font-weight:700; margin-right:6px;">
                   ${inStock ? 'Mark Out of Stock' : 'Mark In Stock'}
                 </button>
-                <button onclick="removeDish('${id}')" style="background:#eee; border:none; padding:6px 10px; border-radius:8px; font-size:0.8rem;">Delete</button>
+                <button type="button" onclick="removeDish('${id}')" style="background:#eee; border:none; padding:6px 10px; border-radius:8px; font-size:0.8rem;">Delete</button>
               </div>
             </div>
           </div>`;
@@ -517,7 +817,7 @@
   }
 
   async function saveDish(id) {
-    const price = Number(document.getElementById(`p-${id}`).value);
+    const price = Number(document.getElementById("p-" + id).value);
     await fetch(`${DB_URL}/menu/${id}.json`, {
       method: "PATCH",
       body: JSON.stringify({ price })

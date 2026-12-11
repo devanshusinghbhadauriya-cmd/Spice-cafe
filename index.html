@@ -269,38 +269,32 @@
   </div>
 
   <div class="cat-bar" id="cat-bar">
-    <button class="cat-pill active" onclick="filterCat('All', this)">All</button>
+    <button type="button" class="cat-pill active" onclick="filterCat('All', this)">All</button>
   </div>
 
   <div class="container">
-    <!-- ORDERED ITEMS & POST-BILL PAYMENT NOTIFICATION CARD -->
     <div class="session-card" id="session-card" style="display:none;">
       <div class="session-head">
         <span style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.15rem; color:var(--navy);" id="session-title">Table #1 • Ordered Items</span>
         <span style="font-size:0.75rem; color:#15803d; font-weight:700;" id="kitchen-status-tag">● Active</span>
       </div>
 
-      <!-- Ordered items remain visible until Owner closes payment -->
       <div id="session-items" style="font-size:0.86rem; color:var(--text-dark); line-height:1.5; margin-bottom:8px;"></div>
 
-      <!-- Step 1: Request Final Bill Button -->
-      <button class="btn-navy-outline" id="bill-req-btn" onclick="requestFinalBill()">
+      <button type="button" class="btn-navy-outline" id="bill-req-btn" onclick="requestFinalBill()">
         🧾 Request Final Bill
       </button>
 
-      <!-- Step 2: Waiting for Cashier to Prepare Bill -->
       <div id="waiting-bill-msg" style="display:none; text-align:center; font-size:0.85rem; color:#9A742C; font-weight:700; padding:8px 0;">
         ⏳ Bill requested! Preparing your bill slip at the counter...
       </div>
 
-      <!-- Step 3: Appears ONLY AFTER Owner marks "Bill Ready" in Admin Panel -->
       <div id="pay-ready-section" style="display:none;">
         <div class="pay-banner">
           <div style="font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-weight:700; color:var(--navy);">💳 Your Bill Slip is Ready — Please Pay</div>
           <p style="font-size:0.8rem; color:var(--text-dark); margin-top:3px;">Pay via Cash or UPI when our team arrives at your table.</p>
         </div>
 
-        <!-- One-Time Lifetime Review Box -->
         <div id="post-meal-review" style="display:none; text-align:center; margin-top:12px;">
           <p style="font-size:0.82rem; font-weight:600; color:var(--navy);">How was your dining experience today?</p>
           <div class="stars-row" id="stars-box">
@@ -312,7 +306,7 @@
           </div>
           <div id="private-fb-box" style="display:none; margin-top:6px;">
             <textarea id="fb-note" rows="2" placeholder="Tell the manager what we can improve..."></textarea>
-            <button class="btn-gold" onclick="submitPrivateFeedback()">Send Private Note</button>
+            <button type="button" class="btn-gold" onclick="submitPrivateFeedback()">Send Private Note</button>
           </div>
         </div>
       </div>
@@ -321,7 +315,6 @@
     <div id="menu-box">Loading royal menu...</div>
   </div>
 
-  <!-- FLOATING CART BAR -->
   <div class="cart-bar" id="cart-bar" onclick="openCheckout()">
     <div id="cart-count" style="font-weight:700; font-size:0.95rem;">0 Items Selected</div>
     <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.1rem;">
@@ -329,7 +322,6 @@
     </div>
   </div>
 
-  <!-- CHECKOUT MODAL (Always asks Table Number, silently remembers Name & Phone forever) -->
   <div class="modal-bg" id="checkout-modal" onclick="if(event.target===this) closeCheckout()">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -337,25 +329,24 @@
         <span onclick="closeCheckout()" style="font-size:1.4rem; cursor:pointer; color:var(--text-muted);">×</span>
       </div>
 
-      <!-- Always asks Table Number -->
-      <input type="number" id="order-table" placeholder="Enter Your Table Number (e.g. 4) *" />
+      <input type="number" id="order-table" inputmode="numeric" placeholder="Enter Your Table Number (e.g. 4) *" />
 
-      <!-- Shown ONLY on first lifetime visit (or if user taps Edit Profile below) -->
       <div id="identity-inputs-box">
         <input type="text" id="order-name" placeholder="Your Name *" />
-        <input type="tel" id="order-phone" placeholder="WhatsApp Number *" />
+        <input type="tel" id="order-phone" inputmode="tel" placeholder="WhatsApp Number *" />
       </div>
 
       <div id="order-summary" style="font-size:0.86rem; background:#fff; padding:10px; border-radius:10px; border:1px solid rgba(200,162,83,0.4); margin-bottom:10px; line-height:1.5;"></div>
 
-      <button class="btn-gold" id="confirm-btn" onclick="submitOrder()">Place Order</button>
+      <button type="button" class="btn-gold" id="confirm-btn" onclick="submitOrder()">Place Order</button>
 
       <div id="edit-profile-link" style="display:none; text-align:center; margin-top:10px;">
         <span onclick="unlockProfileEdit()" style="font-size:0.76rem; color:var(--text-muted); cursor:pointer; text-decoration:underline;">Ordering as <b id="saved-name-hint"></b> • Edit details</span>
       </div>
     </div>
   </div>
-  <script>
+  
+<script>
   const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
   const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&q=80";
 
@@ -365,31 +356,61 @@
   let selectedRating = 0;
   let editProfileMode = false;
 
-  // Stores active table items & billRequestKey until Owner marks payment "Paid"
+  function playGuestChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+
+      const notes = [880, 1174.66, 1318.51];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.22);
+
+        gain.gain.setValueAtTime(1.0, ctx.currentTime + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.22 + 0.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.22);
+        osc.stop(ctx.currentTime + i * 0.22 + 0.46);
+      });
+    } catch (e) {}
+  }
+
   function getVisitRecord() {
     try {
-      return JSON.parse(localStorage.getItem("sg_visit_record") || "null");
+      const raw = JSON.parse(localStorage.getItem("sg_visit_record") || "null");
+      if (!raw) return null;
+      if (raw.createdAt && Date.now() - raw.createdAt > 2 * 60 * 60 * 1000) {
+        localStorage.removeItem("sg_visit_record");
+        return null;
+      }
+      return raw;
     } catch (e) { return null; }
   }
 
   function saveVisitRecord(rec) {
-    if (!rec) localStorage.removeItem("sg_visit_record");
-    else localStorage.setItem("sg_visit_record", JSON.stringify(rec));
+    try {
+      if (!rec) localStorage.removeItem("sg_visit_record");
+      else localStorage.setItem("sg_visit_record", JSON.stringify(rec));
+    } catch (e) {}
   }
 
   function renderVipGreeting() {
-    const savedName = localStorage.getItem("sg_lifetime_name");
-    const badge = document.getElementById("vip-greeting");
-    if (savedName) {
-      badge.style.display = "inline-block";
-      badge.innerText = `Welcome back, ${savedName} ✦`;
-    }
+    try {
+      const savedName = localStorage.getItem("sg_lifetime_name");
+      const badge = document.getElementById("vip-greeting");
+      if (savedName) {
+        badge.style.display = "inline-block";
+        badge.innerText = "Welcome back, " + savedName + " ✦";
+      }
+    } catch (e) {}
   }
 
-  // Live Sync with Firebase:
-  // 1. Shows "Served" when food is served, while keeping ordered items visible on screen
-  // 2. Unlocks "Pay" notification ONLY AFTER Owner clicks "Bill Ready" in Admin Panel
-  // 3. Clears screen cleanly once Owner clicks "Payment Received"
   async function syncVisitWithAdmin() {
     const rec = getVisitRecord();
     if (!rec) {
@@ -401,7 +422,18 @@
       const res = await fetch(`${DB_URL}/orders.json`);
       const allOrders = (await res.json()) || {};
 
-      // Check if bill request was already paid & closed by Owner
+      // Check if all orders for this table visit have been marked "Paid"
+      const tableOrders = Object.values(allOrders).filter(o =>
+        o && String(o.table) === String(rec.table) &&
+        o.createdAt && o.createdAt >= (rec.createdAt - 60000)
+      );
+
+      if (tableOrders.length > 0 && tableOrders.every(o => o.status === "Paid")) {
+        saveVisitRecord(null);
+        document.getElementById("session-card").style.display = "none";
+        return;
+      }
+
       if (rec.billKey) {
         const billObj = allOrders[rec.billKey];
         if (!billObj || billObj.status === "Paid") {
@@ -409,12 +441,18 @@
           document.getElementById("session-card").style.display = "none";
           return;
         }
-        rec.billStatus = billObj.status; // "Pending" or "BillSent"
+        if (rec.billStatus !== "BillSent" && billObj.status === "BillSent") {
+          playGuestChime();
+        }
+        rec.billStatus = billObj.status;
       }
 
-      // Check food order status (Pending vs Served/Done)
       const anyPreparing = (rec.orderKeys || []).some(k => allOrders[k] && allOrders[k].status === "Pending");
-      rec.foodServed = !anyPreparing;
+      const nowServed = !anyPreparing;
+      if (!rec.foodServed && nowServed) {
+        playGuestChime();
+      }
+      rec.foodServed = nowServed;
       saveVisitRecord(rec);
       renderVisitCard(rec);
     } catch (e) {
@@ -430,8 +468,8 @@
     }
 
     card.style.display = "block";
-    document.getElementById("session-title").innerText = `Table #${rec.table} • Ordered Items`;
-    document.getElementById("session-items").innerHTML = rec.items.map(i => `• ${i}`).join("<br>");
+    document.getElementById("session-title").innerText = "Table #" + rec.table + " • Ordered Items";
+    document.getElementById("session-items").innerHTML = rec.items.map(i => "• " + i).join("<br>");
 
     const statusTag = document.getElementById("kitchen-status-tag");
     const billBtn = document.getElementById("bill-req-btn");
@@ -440,25 +478,23 @@
     const revBox = document.getElementById("post-meal-review");
 
     if (!rec.billKey) {
-      // Guest hasn't requested final bill yet
       statusTag.innerText = rec.foodServed ? "✓ Served" : "● Preparing";
       billBtn.style.display = "block";
       waitMsg.style.display = "none";
       paySec.style.display = "none";
     } else if (rec.billStatus !== "BillSent") {
-      // Guest requested bill, waiting for Owner to prepare & mark Bill Ready
       statusTag.innerText = "🧾 Bill Requested";
       billBtn.style.display = "none";
       waitMsg.style.display = "block";
       paySec.style.display = "none";
     } else {
-      // Owner marked "Bill Ready" -> Show Pay notification + One-time review
       statusTag.innerText = "💳 Bill Ready";
       billBtn.style.display = "none";
       waitMsg.style.display = "none";
       paySec.style.display = "block";
 
-      const alreadyGoogleReviewed = localStorage.getItem("sg_lifetime_google_reviewed") === "true";
+      let alreadyGoogleReviewed = false;
+      try { alreadyGoogleReviewed = localStorage.getItem("sg_lifetime_google_reviewed") === "true"; } catch (e) {}
       revBox.style.display = (!alreadyGoogleReviewed && !rec.reviewedThisVisit) ? "block" : "none";
     }
   }
@@ -477,8 +513,8 @@
       const data = await res.json();
       const bar = document.getElementById("cat-bar");
       let cats = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : ["Starters", "Main Course", "Roti & Breads", "Rice & Biryani", "Beverages"];
-      bar.innerHTML = `<button class="cat-pill active" onclick="filterCat('All', this)">All</button>` +
-        cats.map(c => `<button class="cat-pill" onclick="filterCat('${c.replace(/'/g, "\\'")}', this)">${c}</button>`).join("");
+      bar.innerHTML = `<button type="button" class="cat-pill active" onclick="filterCat('All', this)">All</button>` +
+        cats.map(c => `<button type="button" class="cat-pill" onclick="filterCat('${String(c).replace(/'/g, "\\'")}', this)">${c}</button>`).join("");
     } catch (e) {}
   }
 
@@ -511,8 +547,8 @@
       let actionHtml = `<span style="font-size:0.78rem; color:#b91c1c; font-weight:700;">Sold Out</span>`;
       if (available) {
         actionHtml = qty === 0
-          ? `<button class="add-btn" onclick="updateQty('${id}', 1)">+ Add</button>`
-          : `<div class="qty-box"><button onclick="updateQty('${id}', -1)">−</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button></div>`;
+          ? `<button type="button" class="add-btn" onclick="updateQty('${id}', 1)">+ Add</button>`
+          : `<div class="qty-box"><button type="button" onclick="updateQty('${id}', -1)">−</button><span>${qty}</span><button type="button" onclick="updateQty('${id}', 1)">+</button></div>`;
       }
       return `
         <div class="dish-card ${available ? '' : 'sold-out'}">
@@ -544,18 +580,21 @@
     const bar = document.getElementById("cart-bar");
     if (count > 0) {
       bar.style.display = "flex";
-      document.getElementById("cart-count").innerText = `${count} Item${count > 1 ? 's' : ''} Selected`;
+      document.getElementById("cart-count").innerText = count + " Item" + (count > 1 ? "s" : "") + " Selected";
     } else {
       bar.style.display = "none";
     }
   }
 
   function openCheckout() {
-    const lifetimeName = localStorage.getItem("sg_lifetime_name") || "";
-    const lifetimePhone = localStorage.getItem("sg_lifetime_phone") || "";
+    let lifetimeName = "", lifetimePhone = "";
+    try {
+      lifetimeName = localStorage.getItem("sg_lifetime_name") || "";
+      lifetimePhone = localStorage.getItem("sg_lifetime_phone") || "";
+    } catch (e) {}
 
-    // Always ask fresh Table Number (never auto-fill old table number)
-    document.getElementById("order-table").value = "";
+    const rec = getVisitRecord();
+    document.getElementById("order-table").value = (rec && rec.table) ? rec.table : "";
     document.getElementById("order-name").value = lifetimeName;
     document.getElementById("order-phone").value = lifetimePhone;
 
@@ -571,7 +610,7 @@
     let lines = [];
     Object.keys(cart).forEach(id => {
       const d = menuItems[id];
-      if (d) lines.push(`${cart[id]} × ${d.name}`);
+      if (d) lines.push(cart[id] + " × " + d.name);
     });
     document.getElementById("order-summary").innerHTML = lines.join("<br>");
     document.getElementById("checkout-modal").style.display = "flex";
@@ -595,9 +634,14 @@
     if (!table) return alert("Please enter your Table Number!");
     if (!guestName || !guestPhone) return alert("Please enter your Name and WhatsApp Number!");
 
-    const prevPhone = localStorage.getItem("sg_lifetime_phone");
-    localStorage.setItem("sg_lifetime_name", guestName);
-    localStorage.setItem("sg_lifetime_phone", guestPhone);
+    playGuestChime();
+
+    let prevPhone = "";
+    try {
+      prevPhone = localStorage.getItem("sg_lifetime_phone") || "";
+      localStorage.setItem("sg_lifetime_name", guestName);
+      localStorage.setItem("sg_lifetime_phone", guestPhone);
+    } catch (e) {}
     editProfileMode = false;
     renderVipGreeting();
 
@@ -605,14 +649,16 @@
     Object.keys(cart).forEach(id => {
       const d = menuItems[id];
       if (d) {
-        itemsArr.push(`${cart[id]}x ${d.name}`);
+        itemsArr.push(cart[id] + "x " + d.name);
         total += d.price * cart[id];
       }
     });
 
     const btn = document.getElementById("confirm-btn");
     btn.innerText = "Placing Order...";
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const now = Date.now();
+    const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const dateStr = new Date(now).toLocaleDateString('en-CA');
 
     const postRes = await fetch(`${DB_URL}/orders.json`, {
       method: "POST",
@@ -623,6 +669,8 @@
         items: itemsArr.join(", "),
         total,
         time: timeStr,
+        date: dateStr,
+        createdAt: now,
         status: "Pending"
       })
     });
@@ -635,13 +683,17 @@
       });
     }
 
-    // Keep ordered items visible on customer screen during meal
     let rec = getVisitRecord();
-    if (!rec || rec.table !== table || rec.billKey) {
-      rec = { table, items: [], orderKeys: [], billKey: null, billStatus: null, foodServed: false, reviewedThisVisit: false };
+    if (!rec || rec.table !== table) {
+      rec = { table, items: [], orderKeys: [], billKey: null, billStatus: null, foodServed: false, reviewedThisVisit: false, createdAt: now };
     }
+    // Reset billKey if adding more items after an earlier bill request
+    rec.billKey = null;
+    rec.billStatus = null;
+    rec.foodServed = false;
     rec.items.push(...itemsArr);
     rec.orderKeys.push(postData.name);
+    rec.createdAt = now;
     saveVisitRecord(rec);
 
     cart = {};
@@ -653,7 +705,6 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // STEP 1: GUEST REQUESTS FINAL BILL -> SENDS GOLDEN ALERT TO OWNER
   async function requestFinalBill() {
     const rec = getVisitRecord();
     if (!rec) return;
@@ -662,9 +713,14 @@
     btn.innerText = "Requesting Bill...";
     btn.disabled = true;
 
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const guestName = localStorage.getItem("sg_lifetime_name") || "Guest";
-    const guestPhone = localStorage.getItem("sg_lifetime_phone") || "";
+    const now = Date.now();
+    const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const dateStr = new Date(now).toLocaleDateString('en-CA');
+    let guestName = "Guest", guestPhone = "";
+    try {
+      guestName = localStorage.getItem("sg_lifetime_name") || "Guest";
+      guestPhone = localStorage.getItem("sg_lifetime_phone") || "";
+    } catch (e) {}
 
     const postRes = await fetch(`${DB_URL}/orders.json`, {
       method: "POST",
@@ -673,9 +729,11 @@
         table: rec.table,
         guestName,
         guestPhone,
-        items: `REQUEST BILL (${rec.items.join(", ")})`,
+        items: "REQUEST BILL (" + rec.items.join(", ") + ")",
         total: 0,
         time: timeStr,
+        date: dateStr,
+        createdAt: now,
         status: "Pending"
       })
     });
@@ -698,7 +756,7 @@
 
     const rec = getVisitRecord();
     if (n >= 4) {
-      localStorage.setItem("sg_lifetime_google_reviewed", "true");
+      try { localStorage.setItem("sg_lifetime_google_reviewed", "true"); } catch (e) {}
       if (rec) { rec.reviewedThisVisit = true; saveVisitRecord(rec); }
       document.getElementById("post-meal-review").style.display = "none";
       try {
@@ -734,5 +792,3 @@
 </script>
 </body>
 </html>
-
-  
