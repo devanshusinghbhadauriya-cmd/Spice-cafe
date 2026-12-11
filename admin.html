@@ -88,6 +88,15 @@
       margin-bottom: 12px;
       box-shadow: 0 3px 10px rgba(11, 25, 44, 0.05);
     }
+    /* Golden Highlight Box for Final Bill Requests */
+    .bill-golden-card {
+      background: linear-gradient(135deg, #FFF8E6 0%, #F7E7BE 100%);
+      border: 2px solid #B88E3D;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(184, 142, 61, 0.25);
+    }
     .section-title {
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.3rem;
@@ -179,7 +188,7 @@
 
     <div class="container" id="sec-orders">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div class="section-title" style="margin:0;">Active Table Orders</div>
+        <div class="section-title" style="margin:0;">Active Table Orders & Bills</div>
         <span style="font-size:0.75rem; color:#15803d; font-weight:700;">● Live Syncing</span>
       </div>
       <div id="orders-container">Loading orders...</div>
@@ -358,6 +367,7 @@
     alert("Photo updated!");
   }
 
+  // LIVE ORDERS & GOLDEN BILL REQUESTS
   async function loadOrders() {
     try {
       const res = await fetch(`${DB_URL}/orders.json`);
@@ -368,13 +378,13 @@
         return;
       }
       const keys = Object.keys(data).reverse();
-      const activeKeys = keys.filter(k => data[k].status !== "Done");
+      const activeKeys = keys.filter(k => data[k].status !== "Done" && data[k].status !== "Paid");
 
       if (lastOrderCount !== -1 && activeKeys.length > lastOrderCount) playDing();
       lastOrderCount = activeKeys.length;
 
       if (activeKeys.length === 0) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">All table orders have been served!</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">All table orders & bills are cleared!</div>`;
         return;
       }
 
@@ -382,6 +392,28 @@
         const o = data[k];
         const guestInfo = o.guestName ? ` • ${o.guestName}` : "";
         const phoneInfo = o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${o.guestPhone}</div>` : "";
+
+        // GOLDEN BOX FOR FINAL BILL REQUESTS
+        if (o.type === "BILL_REQUEST") {
+          const isBillSent = o.status === "BillSent";
+          return `
+            <div class="bill-golden-card">
+              <div class="order-header">
+                <span class="table-tag" style="background:#B88E3D; color:#0B192C;">🧾 REQUEST BILL • Table #${o.table}${guestInfo}</span>
+                <span class="order-meta">${o.time}</span>
+              </div>
+              ${phoneInfo}
+              <div class="order-body" style="border:1px solid #C8A253; font-weight:600;">
+                ${isBillSent ? '💳 Bill slip sent to table — Waiting for Cash/UPI payment' : 'Customer has finished eating and requested the final bill!'}
+              </div>
+              ${!isBillSent
+                ? `<button class="btn-royal" onclick="updateOrderStatus('${k}', 'BillSent')">✓ Bill Ready (Notify Guest to Pay)</button>`
+                : `<button class="btn-gold" onclick="updateOrderStatus('${k}', 'Paid')">✓ Payment Received (Close Table)</button>`
+              }
+            </div>`;
+        }
+
+        // REGULAR FOOD ORDER CARD
         return `
           <div class="card" style="border-left: 5px solid var(--navy);">
             <div class="order-header">
@@ -390,16 +422,16 @@
             </div>
             ${phoneInfo}
             <div class="order-body">${o.items}</div>
-            <button class="btn-gold" onclick="completeOrder('${k}')">✓ Mark Order Served</button>
+            <button class="btn-gold" onclick="updateOrderStatus('${k}', 'Done')">✓ Mark Order Served</button>
           </div>`;
       }).join("");
     } catch (e) {}
   }
 
-  async function completeOrder(key) {
+  async function updateOrderStatus(key, newStatus) {
     await fetch(`${DB_URL}/orders/${key}.json`, {
       method: "PATCH",
-      body: JSON.stringify({ status: "Done" })
+      body: JSON.stringify({ status: newStatus })
     });
     loadOrders();
   }
