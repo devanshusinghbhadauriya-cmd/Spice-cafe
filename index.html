@@ -4,227 +4,535 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Spice Garden Cafe - Royal Menu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --navy:#0B192C; --cream:#F8F3E6; --card:#FCF9F2; --gold:#C8A253; --gold2:#E2C685; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--cream); color:#162235; font-family:'Plus Jakarta Sans',sans-serif; padding-bottom:95px; }
-    .hero { background:radial-gradient(circle at top,#152C4E,var(--navy)); color:var(--gold2); padding:15px; border-bottom:3px solid var(--gold); text-align:center; }
-    .hero-box { border:1.5px solid rgba(200,162,83,0.55); border-radius:14px; padding:16px 14px; }
-    .title { font-family:'Great Vibes',cursive; font-size:2.75rem; color:var(--gold2); font-weight:400; line-height:1.15; }
-    .sub { font-family:'Cormorant Garamond',serif; font-size:0.86rem; letter-spacing:1.5px; color:#D8C7A1; text-transform:uppercase; margin-top:4px; }
-    .cats { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; position:sticky; top:0; background:var(--cream); z-index:40; scrollbar-width:none; border-bottom:1px solid rgba(200,162,83,0.3); }
-    .cats::-webkit-scrollbar { display:none; }
-    .cat-btn { background:var(--card); border:1.2px solid var(--gold); color:var(--navy); padding:6px 15px; border-radius:99px; font-family:'Cormorant Garamond',serif; font-weight:700; font-size:0.98rem; white-space:nowrap; cursor:pointer; }
-    .cat-btn.active { background:var(--navy); color:var(--gold2); }
-    .wrap { max-width:540px; margin:0 auto; padding:12px 16px; }
-    .dish { background:var(--card); border:1.5px solid rgba(200,162,83,0.65); border-radius:16px; padding:12px; margin-bottom:13px; display:flex; gap:12px; align-items:center; box-shadow:0 3px 12px rgba(11,25,44,0.05); }
-    .dish.out { opacity:0.55; }
-    .dish img { width:86px; height:86px; border-radius:11px; border:1.5px solid var(--gold); object-fit:cover; flex-shrink:0; }
-    .d-name { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.3rem; font-weight:700; color:var(--navy); }
-    .d-desc { font-size:0.77rem; color:#5C6470; margin:2px 0 8px; }
-    .d-bot { display:flex; justify-content:space-between; align-items:center; }
-    .d-price { font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:700; color:#9A742C; }
-    .btn-add { background:var(--navy); color:var(--gold2); border:1.2px solid var(--gold); padding:5px 17px; border-radius:99px; font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:700; cursor:pointer; }
-    .qty { display:flex; align-items:center; gap:9px; background:var(--navy); color:var(--gold2); border:1.2px solid var(--gold); padding:3px 11px; border-radius:99px; font-weight:700; }
-    .qty button { background:none; border:none; color:var(--gold2); font-size:1.1rem; font-weight:700; cursor:pointer; }
-    .cart { position:fixed; bottom:0; left:0; right:0; background:var(--navy); border-top:2px solid var(--gold); color:#fff; padding:12px 16px; display:none; justify-content:space-between; align-items:center; z-index:90; }
-    .btn-order { background:linear-gradient(135deg,#E2C685,#B88E3D); color:var(--navy); border:none; padding:9px 18px; border-radius:99px; font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:700; font-size:1.06rem; cursor:pointer; }
-    .modal { display:none; position:fixed; inset:0; background:rgba(11,25,44,0.86); justify-content:center; align-items:center; padding:16px; z-index:200; }
-    .modal-box { background:var(--card); border:2px solid var(--gold); width:100%; max-width:400px; border-radius:20px; padding:22px 18px; text-align:center; }
-    .modal-box h2 { font-family:'Great Vibes',cursive; font-size:2.25rem; color:var(--navy); margin-bottom:4px; }
-    input { width:100%; padding:10px 12px; margin-bottom:10px; border:1.3px solid var(--gold); border-radius:11px; font-size:0.92rem; background:#fff; }
-    .btn-full { width:100%; padding:11px; border-radius:99px; font-weight:700; margin-top:6px; border:1px solid var(--gold); cursor:pointer; }
+    :root {
+      --navy: #0B192C;
+      --navy-light: #132743;
+      --cream: #F8F3E6;
+      --cream-card: #FCF9F2;
+      --gold: #C8A253;
+      --gold-light: #E2C685;
+      --text-dark: #162235;
+      --text-muted: #5C6470;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding-bottom: 110px;
+    }
+
+    /* Royal Header */
+    .hero {
+      background: radial-gradient(circle at top, #152C4E 0%, var(--navy) 100%);
+      color: var(--gold-light);
+      text-align: center;
+      padding: 20px 16px 18px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.5rem;
+      font-weight: 400;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+    .hero p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #D8C7A1;
+      margin-top: 4px;
+    }
+
+    /* Sticky Category Bar */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      background: var(--cream-card);
+      border-bottom: 1px solid rgba(200,162,83,0.45);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1.2px solid var(--gold);
+      background: var(--cream);
+      color: var(--navy);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: var(--navy);
+      color: var(--gold-light);
+    }
+
+    /* Menu Cards */
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .dish-card {
+      background: var(--cream-card);
+      border: 1.5px solid rgba(200,162,83,0.65);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(11,25,44,0.05);
+    }
+    .dish-card.sold-out { opacity: 0.55; }
+    .dish-img {
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .dish-info { flex: 1; }
+    .dish-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+    .dish-desc { font-size: 0.8rem; color: var(--text-muted); margin: 3px 0 8px; }
+    .dish-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .dish-price { font-weight: 700; font-size: 1rem; color: #9A742C; }
+
+    .add-btn {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.2px solid var(--gold);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.2px solid var(--gold);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .qty-box button {
+      background: none;
+      border: none;
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Royal Review Box */
+    .review-card {
+      background: var(--cream-card);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-top: 22px;
+      text-align: center;
+    }
+    .review-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+    .star { color: #D4C8B0; transition: transform 0.15s; }
+    .star.lit { color: #D49B2A; transform: scale(1.1); }
+
+    /* Bottom Floating Cart Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 512px;
+      background: linear-gradient(135deg, var(--navy-light), var(--navy));
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 99px;
+      padding: 12px 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(11,25,44,0.35);
+      z-index: 60;
+      cursor: pointer;
+    }
+
+    /* Checkout Popup Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,25,44,0.72);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 200;
+    }
+    .modal-sheet {
+      background: var(--cream-card);
+      border-top: 3px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      width: 100%;
+      max-width: 540px;
+      padding: 20px 18px 26px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border: 1.2px solid rgba(200,162,83,0.8);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.92rem;
+    }
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
+      color: var(--navy);
+      border: 1px solid #FFF2CC;
+      padding: 12px;
+      border-radius: 99px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
   <div class="hero">
-    <div class="hero-box">
-      <div style="color:var(--gold);letter-spacing:5px;">❖ ❧ ❖</div>
-      <h1 class="title">Spice Garden Cafe</h1>
-      <div class="sub" id="welcome-txt">Est. 2014 • Pure Culinary Heritage</div>
+    <h1>Spice Garden Cafe</h1>
+    <p>Royal Dining & Table Ordering</p>
+  </div>
+
+  <!-- DYNAMIC CATEGORY PILLS -->
+  <div class="cat-bar" id="cat-bar">
+    <button class="cat-pill active" onclick="filterCat('All', this)">All</button>
+  </div>
+
+  <div class="container">
+    <div id="menu-box">Loading royal menu...</div>
+
+    <!-- UPGRADED REVIEW SECTION -->
+    <div class="review-card">
+      <h3>Rate Your Dining Experience</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted);">Tap a star to share your feedback with us</p>
+      <div class="stars-row" id="stars-box">
+        <span class="star" onclick="rateStar(1)">★</span>
+        <span class="star" onclick="rateStar(2)">★</span>
+        <span class="star" onclick="rateStar(3)">★</span>
+        <span class="star" onclick="rateStar(4)">★</span>
+        <span class="star" onclick="rateStar(5)">★</span>
+      </div>
+
+      <!-- Private Note Box (Shows only for 1–3 Stars) -->
+      <div id="private-fb-box" style="display:none; margin-top:8px;">
+        <input type="number" id="fb-table" placeholder="Your Table Number" />
+        <textarea id="fb-note" rows="2" placeholder="How can we make your experience better?"></textarea>
+        <button class="btn-gold" onclick="submitPrivateFeedback()">Send Note to Manager</button>
+      </div>
+      <div id="fb-thanks" style="display:none; color:#15803d; font-weight:700; font-size:0.9rem; margin-top:6px;">
+        Thank you! Your feedback has been shared directly with the manager.
+      </div>
     </div>
   </div>
 
-  <div class="cats" id="cat-tabs"></div>
-  <div class="wrap" id="menu-list"></div>
-
-  <div class="cart" id="cart-bar">
-    <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;"><b id="c-count">0</b> Delicacies • <b style="color:var(--gold2);" id="c-total">₹0</b></div>
-    <button class="btn-order" onclick="openConfirm()">Place Royal Order →</button>
-  </div>
-
-  <!-- ORDER CONFIRMATION MODAL (OPENS ONLY AFTER CLICKING PLACE ORDER) -->
-  <div class="modal" id="confirm-modal">
-    <div class="modal-box">
-      <h2>Complete Order</h2>
-      <p style="font-size:0.86rem;color:#5C6470;margin:4px 0 12px;" id="bill-recap"></p>
-      <input type="number" id="table-no" placeholder="Enter Table Number (e.g. 4)" style="text-align:center;font-size:1.1rem;font-weight:700;" />
-      
-      <!-- First-time guest inputs (automatically hidden on repeat visits) -->
-      <div id="first-time-fields">
-        <input type="text" id="g-name" placeholder="Your Name (One-time only)" />
-        <input type="tel" id="g-phone" placeholder="WhatsApp Number (One-time only)" />
-      </div>
-
-      <button class="btn-full" style="background:var(--navy);color:var(--gold2);" onclick="sendOrder()">Confirm & Send to Kitchen</button>
-      <button class="btn-full" style="background:transparent;color:var(--navy);" onclick="document.getElementById('confirm-modal').style.display='none'">Cancel</button>
+  <!-- FLOATING CART BAR -->
+  <div class="cart-bar" id="cart-bar" onclick="openCheckout()">
+    <div>
+      <div id="cart-count" style="font-size:0.78rem; color:#D8C7A1;">0 Items Selected</div>
+      <div id="cart-total" style="font-weight:700; font-size:1.05rem;">₹0</div>
+    </div>
+    <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.08rem;">
+      Place Royal Order →
     </div>
   </div>
 
-  <!-- THANK YOU & REVIEW MODAL -->
-  <div class="modal" id="done-modal">
-    <div class="modal-box">
-      <h2>Thank You!</h2>
-      <p style="font-size:0.88rem;color:#4b5563;margin:8px 0 12px;" id="done-msg"></p>
-      <div style="background:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px;">
-        <div style="font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--navy);">Rate Your Experience</div>
-        <div style="font-size:1.9rem;letter-spacing:5px;color:var(--gold);cursor:pointer;">
-          <span onclick="rate(1)">★</span><span onclick="rate(2)">★</span><span onclick="rate(3)">★</span><span onclick="rate(4)">★</span><span onclick="rate(5)">★</span>
-        </div>
-        <div id="fb-box" style="display:none;margin-top:8px;">
-          <input type="text" id="fb-note" placeholder="Write private note to manager..." />
-          <button class="btn-full" style="background:var(--navy);color:var(--gold2);padding:8px;" onclick="sendFb()">Send Note</button>
-        </div>
+  <!-- CHECKOUT POPUP (OPENS ONLY AFTER SELECTING DISHES) -->
+  <div class="modal-bg" id="checkout-modal" onclick="if(event.target===this) closeCheckout()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--navy);">Confirm Table Order</h3>
+        <span onclick="closeCheckout()" style="font-size:1.4rem; cursor:pointer; color:var(--text-muted);">×</span>
       </div>
-      <button class="btn-full" style="background:var(--gold);color:var(--navy);" onclick="document.getElementById('done-modal').style.display='none'">Done</button>
+
+      <div id="welcome-banner" style="display:none; font-size:0.86rem; color:#9A742C; font-weight:700; margin-bottom:8px;"></div>
+
+      <input type="number" id="order-table" placeholder="Enter Table Number (e.g. 4) *" />
+      <div id="guest-fields">
+        <input type="text" id="order-name" placeholder="Your Name *" />
+        <input type="tel" id="order-phone" placeholder="WhatsApp Number *" />
+      </div>
+
+      <div id="order-summary" style="font-size:0.85rem; background:#fff; padding:10px; border-radius:10px; border:1px solid rgba(200,162,83,0.4); margin-bottom:12px;"></div>
+      <button class="btn-gold" id="confirm-btn" onclick="submitOrder()">Send Order to Kitchen</button>
     </div>
   </div>
 
 <script>
-  const DB = "https://restraunt-95119-default-rtdb.firebaseio.com";
-  const REVIEW_URL = "https://www.google.com/maps";
-  const IMG_DEF = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&q=80";
+  const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
+  const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&q=80";
 
-  let menu = {
-    d1: { name:"Paneer Tikka Angare", desc:"Charcoal-grilled cottage cheese & royal spices", cat:"Starters", price:240, inStock:true, img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=300&q=80" },
-    d2: { name:"Royal Mughlai Biryani", desc:"Basmati rice dum-cooked with saffron & spices", cat:"Rice & Biryani", price:280, inStock:true, img:"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=300&q=80" },
-    d3: { name:"Garlic Butter Naan", desc:"Tandoor flatbread with roasted garlic & butter", cat:"Roti & Breads", price:65, inStock:true, img:"https://images.unsplash.com/photo-1626074353765-517a681e40be?w=300&q=80" },
-    d4: { name:"Saffron Badam Thandai", desc:"Chilled almond milk with Kashmiri saffron", cat:"Beverages", price:140, inStock:true, img:"https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300&q=80" },
-    d5: { name:"Dal Makhani Royal", desc:"Slow-cooked black lentils with cream & butter", cat:"Main Course", price:220, inStock:true, img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=300&q=80" }
-  };
+  let menuItems = {};
+  let cart = {};
+  let activeCategory = "All";
+  let selectedRating = 0;
 
-  let cart = {}, activeCat = "All", lastTable = "01", lastStars = 0;
-  let guest = JSON.parse(localStorage.getItem("sg_guest") || "null");
-
-  if (guest && guest.name) {
-    document.getElementById("welcome-txt").innerText = "Welcome back, " + guest.name;
+  // Auto-fill table from URL if ?table=X is used
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("table")) {
+    document.getElementById("order-table").value = urlParams.get("table");
   }
 
-  renderCats();
-  renderMenu();
-  fetchMenu();
+  async function init() {
+    await loadCategories();
+    await loadMenu();
+  }
 
-  async function fetchMenu() {
+  async function loadCategories() {
     try {
-      const r = await fetch(DB + "/menu.json");
-      const m = await r.json();
-      if (m && Object.keys(m).length > 0) { menu = m; renderMenu(); }
+      const res = await fetch(`${DB_URL}/categories.json`);
+      const data = await res.json();
+      const bar = document.getElementById("cat-bar");
+      let cats = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : ["Starters", "Main Course", "Roti & Breads", "Rice & Biryani", "Beverages"];
+      bar.innerHTML = `<button class="cat-pill active" onclick="filterCat('All', this)">All</button>` +
+        cats.map(c => `<button class="cat-pill" onclick="filterCat('${c.replace(/'/g, "\\'")}', this)">${c}</button>`).join("");
     } catch (e) {}
   }
 
-  function renderCats() {
-    const cats = ["All", "Roti & Breads", "Rice & Biryani", "Starters", "Main Course", "Beverages"];
-    document.getElementById("cat-tabs").innerHTML = cats.map(c =>
-      `<button class="cat-btn ${activeCat===c?'active':''}" onclick="activeCat='${c}';renderCats();renderMenu();">${c}</button>`
-    ).join("");
+  async function loadMenu() {
+    try {
+      const res = await fetch(`${DB_URL}/menu.json`);
+      menuItems = (await res.json()) || {};
+      renderMenu();
+    } catch (e) {}
   }
 
-  function renderMenu() {
-    let h = "";
-    Object.keys(menu).forEach(id => {
-      const d = menu[id];
-      if (!d || !d.name || (activeCat !== "All" && d.cat !== activeCat)) return;
-      const q = cart[id] || 0;
-      h += `<div class="dish ${d.inStock===false?'out':''}">
-        <img src="${d.img||IMG_DEF}" onerror="this.src='${IMG_DEF}'" />
-        <div style="flex:1;">
-          <div class="d-name">${d.name}</div>
-          <div class="d-desc">${d.desc||d.cat}</div>
-          <div class="d-bot">
-            <div class="d-price">₹${d.price}</div>
-            ${d.inStock===false ? `<span style="color:#b91c1c;font-size:0.8rem;font-weight:700;">Out of Stock</span>` :
-              q===0 ? `<button class="btn-add" onclick="upd('${id}',1)">+ Add</button>` :
-              `<div class="qty"><button onclick="upd('${id}',-1)">-</button><span>${q}</span><button onclick="upd('${id}',1)">+</button></div>`}
-          </div>
-        </div>
-      </div>`;
-    });
-    document.getElementById("menu-list").innerHTML = h;
-    let c = 0, t = 0;
-    for (let id in cart) { if (menu[id]) { c += cart[id]; t += menu[id].price * cart[id]; } }
-    document.getElementById("cart-bar").style.display = c > 0 ? "flex" : "none";
-    document.getElementById("c-count").innerText = c;
-    document.getElementById("c-total").innerText = "₹" + t;
-  }
-
-  function upd(id, n) {
-    cart[id] = (cart[id] || 0) + n;
-    if (cart[id] <= 0) delete cart[id];
+  function filterCat(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
     renderMenu();
   }
 
-  function openConfirm() {
-    let t = 0;
-    for (let id in cart) t += menu[id].price * cart[id];
-    document.getElementById("bill-recap").innerText = "Total Order Amount: ₹" + t;
-    // Hide Name & Number inputs if already saved on previous visit
-    document.getElementById("first-time-fields").style.display = (guest && guest.name) ? "none" : "block";
-    document.getElementById("confirm-modal").style.display = "flex";
+  function renderMenu() {
+    const box = document.getElementById("menu-box");
+    const keys = Object.keys(menuItems).filter(id => activeCategory === "All" || menuItems[id].cat === activeCategory);
+    if (keys.length === 0) {
+      box.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted);">No dishes in this category yet.</div>`;
+      return;
+    }
+    box.innerHTML = keys.map(id => {
+      const d = menuItems[id];
+      const available = d.inStock !== false;
+      const qty = cart[id] || 0;
+      let actionHtml = `<span style="font-size:0.78rem; color:#b91c1c; font-weight:700;">Sold Out</span>`;
+      if (available) {
+        actionHtml = qty === 0
+          ? `<button class="add-btn" onclick="updateQty('${id}', 1)">+ Add</button>`
+          : `<div class="qty-box"><button onclick="updateQty('${id}', -1)">−</button><span>${qty}</span><button onclick="updateQty('${id}', 1)">+</button></div>`;
+      }
+      return `
+        <div class="dish-card ${available ? '' : 'sold-out'}">
+          <img class="dish-img" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" />
+          <div class="dish-info">
+            <div class="dish-title">${d.name}</div>
+            <div class="dish-desc">${d.desc || ''}</div>
+            <div class="dish-bottom">
+              <span class="dish-price">₹${d.price}</span>
+              ${actionHtml}
+            </div>
+          </div>
+        </div>`;
+    }).join("");
   }
 
-  async function sendOrder() {
-    const tb = document.getElementById("table-no").value.trim();
-    if (!tb || Number(tb) <= 0) return alert("Please enter your Table Number!");
+  function updateQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    renderMenu();
+    updateCartBar();
+  }
 
-    // Save Name & Number on first order
-    if (!guest || !guest.name) {
-      const name = document.getElementById("g-name").value.trim();
-      const phone = document.getElementById("g-phone").value.trim();
-      if (!name || !phone) return alert("Please enter your Name and WhatsApp Number!");
-      guest = { name, phone };
-      localStorage.setItem("sg_guest", JSON.stringify(guest));
-      document.getElementById("welcome-txt").innerText = "Welcome back, " + name;
-      fetch(DB + "/customers.json", { method:"POST", body:JSON.stringify({ name, phone, date:new Date().toLocaleDateString() }) });
+  function updateCartBar() {
+    let count = 0, total = 0;
+    Object.keys(cart).forEach(id => {
+      if (menuItems[id]) {
+        count += cart[id];
+        total += menuItems[id].price * cart[id];
+      }
+    });
+    const bar = document.getElementById("cart-bar");
+    if (count > 0) {
+      bar.style.display = "flex";
+      document.getElementById("cart-count").innerText = `${count} Item${count > 1 ? 's' : ''} Selected`;
+      document.getElementById("cart-total").innerText = `₹${total}`;
+    } else {
+      bar.style.display = "none";
+    }
+  }
+
+  function openCheckout() {
+    const savedName = localStorage.getItem("sg_guest_name");
+    const savedPhone = localStorage.getItem("sg_guest_phone");
+    if (savedName && savedPhone) {
+      document.getElementById("guest-fields").style.display = "none";
+      const banner = document.getElementById("welcome-banner");
+      banner.style.display = "block";
+      banner.innerText = `Welcome back, ${savedName}!`;
+    } else {
+      document.getElementById("guest-fields").style.display = "block";
+      document.getElementById("welcome-banner").style.display = "none";
     }
 
-    lastTable = tb.padStart(2, "0");
-    let items = [], total = 0;
-    for (let id in cart) { items.push(`${cart[id]}x ${menu[id].name}`); total += menu[id].price * cart[id]; }
+    let lines = [], total = 0;
+    Object.keys(cart).forEach(id => {
+      const d = menuItems[id];
+      if (d) {
+        lines.push(`${cart[id]} × ${d.name} (₹${d.price * cart[id]})`);
+        total += d.price * cart[id];
+      }
+    });
+    document.getElementById("order-summary").innerHTML = lines.join("<br>") + `<div style="margin-top:6px; font-weight:700; color:var(--navy);">Total: ₹${total}</div>`;
+    document.getElementById("checkout-modal").style.display = "flex";
+  }
 
-    await fetch(DB + "/orders.json", {
-      method:"POST",
-      body:JSON.stringify({
-        table: lastTable,
-        guestName: guest.name,
-        guestPhone: guest.phone,
-        items: items.join(", "),
+  function closeCheckout() {
+    document.getElementById("checkout-modal").style.display = "none";
+  }
+
+  async function submitOrder() {
+    const table = document.getElementById("order-table").value.trim();
+    if (!table) return alert("Please enter your Table Number!");
+
+    let guestName = localStorage.getItem("sg_guest_name") || document.getElementById("order-name").value.trim();
+    let guestPhone = localStorage.getItem("sg_guest_phone") || document.getElementById("order-phone").value.trim();
+
+    if (!guestName || !guestPhone) return alert("Please enter your Name and WhatsApp Number!");
+
+    const isNewGuest = !localStorage.getItem("sg_guest_phone");
+    localStorage.setItem("sg_guest_name", guestName);
+    localStorage.setItem("sg_guest_phone", guestPhone);
+
+    let itemsArr = [], total = 0;
+    Object.keys(cart).forEach(id => {
+      const d = menuItems[id];
+      if (d) {
+        itemsArr.push(`${cart[id]}x ${d.name}`);
+        total += d.price * cart[id];
+      }
+    });
+
+    const btn = document.getElementById("confirm-btn");
+    btn.innerText = "Sending to Kitchen...";
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    await fetch(`${DB_URL}/orders.json`, {
+      method: "POST",
+      body: JSON.stringify({
+        table,
+        guestName,
+        guestPhone,
+        items: itemsArr.join(", "),
         total,
-        status: "Pending",
-        time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
+        time: timeStr,
+        status: "Pending"
       })
     });
 
-    cart = {}; renderMenu();
-    document.getElementById("confirm-modal").style.display = "none";
-    document.getElementById("done-msg").innerText = `Thank you, ${guest.name}! Order sent to kitchen for Table #${lastTable}.`;
-    document.getElementById("done-modal").style.display = "flex";
+    if (isNewGuest) {
+      await fetch(`${DB_URL}/customers.json`, {
+        method: "POST",
+        body: JSON.stringify({ name: guestName, phone: guestPhone, date: new Date().toLocaleDateString() })
+      });
+    }
+
+    cart = {};
+    updateCartBar();
+    renderMenu();
+    closeCheckout();
+    btn.innerText = "Send Order to Kitchen";
+    alert(`Royal Order Sent for Table #${table}!`);
   }
 
-  function rate(s) {
-    lastStars = s;
-    if (s >= 4) { document.getElementById("fb-box").style.display = "none"; window.open(REVIEW_URL, "_blank"); }
-    else { document.getElementById("fb-box").style.display = "block"; }
+  // UPGRADED SMART REVIEW LOGIC
+  async function rateStar(n) {
+    selectedRating = n;
+    document.querySelectorAll("#stars-box .star").forEach((s, idx) => {
+      s.classList.toggle("lit", idx < n);
+    });
+    document.getElementById("fb-thanks").style.display = "none";
+
+    if (n >= 4) {
+      document.getElementById("private-fb-box").style.display = "none";
+      try {
+        const res = await fetch(`${DB_URL}/settings/googleReviewUrl.json`);
+        const gUrl = await res.json();
+        if (gUrl && gUrl.startsWith("http")) {
+          window.open(gUrl, "_blank");
+        } else {
+          document.getElementById("fb-thanks").innerText = "Thank you for the 5-star love! We're glad you enjoyed dining with us.";
+          document.getElementById("fb-thanks").style.display = "block";
+        }
+      } catch (e) {}
+    } else {
+      document.getElementById("private-fb-box").style.display = "block";
+    }
   }
 
-  async function sendFb() {
+  async function submitPrivateFeedback() {
+    const table = document.getElementById("fb-table").value.trim() || "N/A";
     const note = document.getElementById("fb-note").value.trim();
-    if (!note) return;
-    await fetch(DB + "/feedbacks.json", { method:"POST", body:JSON.stringify({ table:lastTable, rating:lastStars, note, time:new Date().toLocaleTimeString() }) });
-    alert("Note sent to manager!");
-    document.getElementById("fb-box").style.display = "none";
+    if (!note) return alert("Please write a short note.");
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    await fetch(`${DB_URL}/feedbacks.json`, {
+      method: "POST",
+      body: JSON.stringify({ table, rating: selectedRating, note, time: timeStr })
+    });
+
+    document.getElementById("private-fb-box").style.display = "none";
+    document.getElementById("fb-note").value = "";
+    document.getElementById("fb-thanks").innerText = "Thank you! Your feedback has been shared directly with the manager.";
+    document.getElementById("fb-thanks").style.display = "block";
   }
+
+  init();
 </script>
 </body>
 </html>
