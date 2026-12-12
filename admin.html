@@ -227,9 +227,19 @@
   <div id="pin-screen">
     <div class="pin-card">
       <h1>Royal Management</h1>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter 4-Digit Owner PIN</p>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Counter Staff PIN</p>
       <input type="password" id="pin-box" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
-      <button type="button" class="btn-royal" onclick="unlockAdmin()">Unlock Kitchen & Menu</button>
+      <button type="button" class="btn-royal" onclick="unlockAdmin()">Unlock Counter</button>
+    </div>
+  </div>
+
+  <div id="master-pin-modal" style="display:none; position:fixed; inset:0; background:rgba(11,25,44,0.82); justify-content:center; align-items:center; padding:20px; z-index:600;">
+    <div class="pin-card">
+      <h1 style="font-size:2.1rem;">🔒 Owner Vault</h1>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Master Owner PIN to access History, Menu, Reviews & Guests</p>
+      <input type="password" id="master-pin-box" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
+      <button type="button" class="btn-royal" onclick="verifyMasterPin()">Verify Owner Access</button>
+      <button type="button" onclick="closeMasterModal()" style="margin-top:10px; background:none; border:none; color:var(--text-muted); font-size:0.85rem; text-decoration:underline; cursor:pointer;">Cancel</button>
     </div>
   </div>
 
@@ -239,8 +249,8 @@
     <div class="admin-header">
       <h1>Spice Garden Cafe</h1>
       <p>Owner Control & Live Kitchen Counter</p>
-      <button type="button" onclick="playOrderChime()" style="margin-top:8px; background:rgba(200,162,83,0.2); border:1px solid var(--gold); color:var(--gold-light); padding:4px 12px; border-radius:99px; font-size:0.75rem; cursor:pointer;">
-        🔔 Test Counter Bell
+      <button type="button" onclick="playSaGaPaSa(false)" style="margin-top:8px; background:rgba(200,162,83,0.2); border:1px solid var(--gold); color:var(--gold-light); padding:4px 12px; border-radius:99px; font-size:0.75rem; cursor:pointer;">
+        🔔 Test Sa-Ga-Pa-Sa Bell
       </button>
     </div>
 
@@ -253,7 +263,6 @@
       <button type="button" class="tab-btn" id="t-customers" onclick="showTab('customers')">Guests</button>
     </div>
 
-    <!-- TAB 1: NEW KITCHEN ORDERS -->
     <div class="container" id="sec-orders">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div class="section-title" style="margin:0;">New Kitchen Orders</div>
@@ -262,7 +271,6 @@
       <div id="orders-container">Loading orders...</div>
     </div>
 
-    <!-- TAB 2: PENDING PAYMENT -->
     <div class="container" id="sec-pending" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div class="section-title" style="margin:0;">Pending Payment Tables</div>
@@ -271,7 +279,6 @@
       <div id="pending-pay-container">Loading pending tables...</div>
     </div>
 
-    <!-- TAB 3: SALES HISTORY -->
     <div class="container" id="sec-history" style="display:none;">
       <div class="section-title">Sales & Order History</div>
       <div class="hist-pills">
@@ -295,7 +302,6 @@
       <div id="history-list">Loading history...</div>
     </div>
 
-    <!-- TAB 4: MANAGE MENU -->
     <div class="container" id="sec-menu" style="display:none;">
       <div class="card">
         <div class="section-title">Manage Food Categories</div>
@@ -321,7 +327,6 @@
       <div id="menu-admin-list"></div>
     </div>
 
-    <!-- TAB 5: REVIEWS -->
     <div class="container" id="sec-feedback" style="display:none;">
       <div class="card">
         <div class="section-title">Google Maps Review Link (For 4–5★ Guests)</div>
@@ -333,15 +338,16 @@
       <div id="feedback-list">Loading feedbacks...</div>
     </div>
 
-    <!-- TAB 6: CUSTOMERS -->
     <div class="container" id="sec-customers" style="display:none;">
       <div class="section-title">Saved Guest WhatsApp Numbers</div>
       <div id="customers-list">Loading numbers...</div>
     </div>
   </div>
-  <script>
+<script>
   const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
-  const OWNER_PIN = "2580";
+  const OWNER_PIN = "2580"; // Counter Staff PIN
+  const MASTER_PIN = "9999"; // Secret Owner PIN (Change this to your private 4-digit PIN)
+  let pendingProtectedTab = null;
   const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&q=80";
   const DEFAULT_CATS = ["Starters", "Main Course", "Roti & Breads", "Rice & Biryani", "Beverages"];
   const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
@@ -350,51 +356,56 @@
   let currentHistoryPeriod = "today";
   let menuData = {};
   let categoriesList = [];
-  let lastNewOrderCount = -1;
-  let lastBillReqCount = -1;
+  let initialSyncDone = false;
+  let seenOrderKeys = new Set();
+  let seenBillKeys = new Set();
+  let sharedAudioCtx = null;
   window.pickedImg = "";
 
-  function playOrderChime() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-      const notes = [880, 1174.66, 1318.51];
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.2);
-        gain.gain.setValueAtTime(1.0, ctx.currentTime + i * 0.2);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.2 + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.2);
-        osc.stop(ctx.currentTime + i * 0.2 + 0.46);
-      });
-    } catch (e) {}
+  function getUnlockedAudio() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
   }
 
-  function playBillRequestBell() {
+  document.addEventListener("touchstart", getUnlockedAudio, { passive: true });
+  document.addEventListener("click", getUnlockedAudio, { passive: true });
+
+  // Sa-Ga-Pa-Sa Luxury Harp Chime
+  function playSaGaPaSa(isBillRequest) {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-      const notes = [1046.5, 1567.98, 1046.5, 1567.98];
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
-        gain.gain.setValueAtTime(0.45, ctx.currentTime + i * 0.18);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.18 + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.18);
-        osc.stop(ctx.currentTime + i * 0.18 + 0.36);
-      });
+      const ctx = getUnlockedAudio();
+      if (!ctx) return;
+
+      const triggerMelody = (offsetSec) => {
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // Sa - Ga - Pa - Sa
+        notes.forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          const startAt = ctx.currentTime + offsetSec + i * 0.13;
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, startAt);
+          g.gain.setValueAtTime(0.001, startAt);
+          g.gain.linearRampToValueAtTime(0.65, startAt + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, startAt + 0.75);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(startAt);
+          o.stop(startAt + 0.8);
+        });
+      };
+
+      const run = () => {
+        triggerMelody(0);
+        if (isBillRequest) triggerMelody(0.68);
+      };
+
+      if (ctx.state === "suspended") ctx.resume().then(run);
+      else run();
     } catch (e) {}
   }
 
@@ -404,7 +415,7 @@
       try { sessionStorage.setItem("sg_admin_ok", "true"); } catch (e) {}
       document.getElementById("pin-screen").style.display = "none";
       document.getElementById("dashboard").style.display = "block";
-      playOrderChime();
+      playSaGaPaSa(false);
       startDashboard();
     } else {
       alert("Incorrect PIN!");
@@ -435,6 +446,18 @@
   } catch (e) {}
 
   function showTab(name) {
+    const protectedTabs = ["history", "menu", "feedback", "customers"];
+    if (protectedTabs.includes(name)) {
+      pendingProtectedTab = name;
+      document.getElementById("master-pin-box").value = "";
+      document.getElementById("master-pin-modal").style.display = "flex";
+      setTimeout(() => document.getElementById("master-pin-box").focus(), 100);
+      return;
+    }
+    openTabDirectly(name);
+  }
+
+  function openTabDirectly(name) {
     ["orders", "pending", "history", "menu", "feedback", "customers"].forEach(t => {
       const tabEl = document.getElementById("t-" + t);
       const secEl = document.getElementById("sec-" + t);
@@ -445,6 +468,25 @@
     if (name === "menu") { loadCategories(); loadMenu(); }
     if (name === "feedback") { loadGoogleLink(); loadFeedbacks(); }
     if (name === "customers") loadCustomers();
+  }
+
+  function verifyMasterPin() {
+    const val = document.getElementById("master-pin-box").value.trim();
+    if (val === MASTER_PIN) {
+      document.getElementById("master-pin-modal").style.display = "none";
+      if (pendingProtectedTab) {
+        openTabDirectly(pendingProtectedTab);
+        pendingProtectedTab = null;
+      }
+    } else {
+      alert("❌ Wrong Master Owner PIN!");
+      document.getElementById("master-pin-box").value = "";
+    }
+  }
+
+  function closeMasterModal() {
+    document.getElementById("master-pin-modal").style.display = "none";
+    pendingProtectedTab = null;
   }
 
   async function loadCategories() {
@@ -525,7 +567,7 @@
     loadMenu();
     alert("Photo updated!");
   }
-    async function loadOrders() {
+  async function loadOrders() {
     try {
       const res = await fetch(`${DB_URL}/orders.json`);
       const data = (await res.json()) || {};
@@ -579,10 +621,30 @@
       const pendingTables = Object.values(tableMap);
       const activeBillRequests = pendingTables.filter(t => t.billKey && t.billStatus === "Pending");
 
-      if (lastNewOrderCount !== -1 && newFoodKeys.length > lastNewOrderCount) playOrderChime();
-      if (lastBillReqCount !== -1 && activeBillRequests.length > lastBillReqCount) playBillRequestBell();
-      lastNewOrderCount = newFoodKeys.length;
-      lastBillReqCount = activeBillRequests.length;
+      let hasBrandNewOrder = false;
+      let hasBrandNewBillReq = false;
+
+      newFoodKeys.forEach(k => {
+        if (!seenOrderKeys.has(k)) {
+          seenOrderKeys.add(k);
+          if (initialSyncDone) hasBrandNewOrder = true;
+        }
+      });
+
+      activeBillRequests.forEach(t => {
+        if (!seenBillKeys.has(t.billKey)) {
+          seenBillKeys.add(t.billKey);
+          if (initialSyncDone) hasBrandNewBillReq = true;
+        }
+      });
+
+      initialSyncDone = true;
+
+      if (hasBrandNewBillReq) {
+        playSaGaPaSa(true);
+      } else if (hasBrandNewOrder) {
+        playSaGaPaSa(false);
+      }
 
       document.getElementById("badge-new").innerText = newFoodKeys.length;
       const payBadge = document.getElementById("badge-pay");
@@ -636,7 +698,7 @@
           if (hasBillReq && !isBillSent) {
             actionButtons = `
               <button type="button" class="btn-royal" style="margin-bottom:8px;" onclick="notifyGuestBillReady('${t.billKey}')">✓ Bill Ready (Notify Guest to Pay)</button>
-              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Direct Payment Received (Close Table)</button>
+              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Payment Received (Close Table #${t.table})</button>
             `;
           } else if (isBillSent) {
             actionButtons = `
@@ -645,7 +707,9 @@
             `;
           } else {
             actionButtons = `
-              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Payment Received (Close Table #${t.table})</button>
+              <div style="font-size:0.82rem; color:#9A742C; font-weight:700; text-align:center; padding:8px; background:rgba(200,162,83,0.14); border:1px dashed var(--gold); border-radius:10px;">
+                ⏳ Dining in Progress — Waiting for Guest Bill Request
+              </div>
             `;
           }
 
@@ -687,6 +751,8 @@
   }
 
   async function settleTable(tableNum) {
+    if (!confirm(`Confirm payment received for Table #${tableNum} and close table?`)) return;
+
     const res = await fetch(`${DB_URL}/orders.json`);
     const data = (await res.json()) || {};
     const updates = {};
@@ -715,33 +781,71 @@
       ? startOfToday.getTime()
       : (period === "week" ? now - 7 * 24 * 60 * 60 * 1000 : now - 30 * 24 * 60 * 60 * 1000);
 
-    const foodOrders = Object.keys(allOrdersCache).reverse()
+    const foodOrders = Object.keys(allOrdersCache)
       .map(k => allOrdersCache[k])
-      .filter(o => o && o.type !== "BILL_REQUEST" && o.createdAt && o.createdAt >= cutoff);
+      .filter(o => o && o.type !== "BILL_REQUEST" && o.createdAt && o.createdAt >= cutoff)
+      .sort((a, b) => a.createdAt - b.createdAt);
 
-    const totalRev = foodOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-    document.getElementById("hist-count").innerText = foodOrders.length;
+    const sessions = [];
+    const activeByGuest = {};
+
+    foodOrders.forEach(o => {
+      const guestKey = (o.guestPhone || o.guestName || "tbl-" + o.table).trim().toLowerCase() + "_t" + o.table;
+      const isPaidOrder = (o.status === "Paid");
+      const current = activeByGuest[guestKey];
+
+      const canMerge = current &&
+        (o.createdAt - current.lastCreatedAt <= TWO_HOURS_MS) &&
+        (current.allPaid === isPaidOrder);
+
+      if (canMerge) {
+        current.items.push(o.items);
+        current.total += (Number(o.total) || 0);
+        current.lastTime = o.time || current.lastTime;
+        current.lastCreatedAt = o.createdAt;
+        if (o.status === "Pending") current.anyPending = true;
+      } else {
+        const sessionObj = {
+          table: o.table,
+          guestName: o.guestName || "",
+          items: [o.items],
+          total: Number(o.total) || 0,
+          date: o.date || "",
+          lastTime: o.time || "",
+          lastCreatedAt: o.createdAt,
+          allPaid: isPaidOrder,
+          anyPending: o.status === "Pending"
+        };
+        sessions.push(sessionObj);
+        activeByGuest[guestKey] = sessionObj;
+      }
+    });
+
+    sessions.reverse();
+
+    const totalRev = sessions.reduce((sum, s) => sum + s.total, 0);
+    document.getElementById("hist-count").innerText = sessions.length;
     document.getElementById("hist-revenue").innerText = "₹" + totalRev;
 
     const listBox = document.getElementById("history-list");
-    if (foodOrders.length === 0) {
+    if (sessions.length === 0) {
       listBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No orders recorded in this period yet.</div>`;
       return;
     }
 
-    listBox.innerHTML = foodOrders.map(o => {
-      const dateLabel = o.date ? `${o.date} • ` : "";
-      const badgeColor = o.status === "Paid" ? "#15803d" : (o.status === "Done" ? "#9A742C" : "#1d4ed8");
-      const statusText = o.status === "Paid" ? "Paid" : (o.status === "Done" ? "Served" : "Preparing");
+    listBox.innerHTML = sessions.map(s => {
+      const dateLabel = s.date ? `${s.date} • ` : "";
+      const badgeColor = s.allPaid ? "#15803d" : (!s.anyPending ? "#9A742C" : "#1d4ed8");
+      const statusText = s.allPaid ? "Paid" : (!s.anyPending ? "Served" : "Preparing");
       return `
         <div class="card" style="padding:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <b style="color:var(--navy);">Table #${o.table} ${o.guestName ? `• ${o.guestName}` : ''}</b>
-            <span style="font-weight:700; color:#9A742C;">₹${o.total}</span>
+            <b style="color:var(--navy);">Table #${s.table} ${s.guestName ? `• ${s.guestName}` : ''}</b>
+            <span style="font-weight:700; color:#9A742C;">₹${s.total}</span>
           </div>
-          <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px;">${o.items}</div>
+          <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px; line-height:1.45;">• ${s.items.join("<br>• ")}</div>
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
-            <span>${dateLabel}${o.time}</span>
+            <span>${dateLabel}${s.lastTime}</span>
             <span style="color:${badgeColor}; font-weight:700;">● ${statusText}</span>
           </div>
         </div>`;
@@ -902,3 +1006,4 @@
 </script>
 </body>
 </html>
+  
