@@ -3,223 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spice Garden Cafe - Royal Owner Panel</title>
+  <title>Desi Bites - Royal Owner Panel</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #0B192C;
-      --navy-light: #132743;
-      --cream: #F8F3E6;
-      --cream-card: #FCF9F2;
-      --gold: #C8A253;
-      --gold-light: #E2C685;
-      --text-dark: #162235;
-      --text-muted: #5C6470;
+      --navy: #0B192C; --navy-light: #132743; --cream: #F8F3E6;
+      --cream-card: #FCF9F2; --gold: #C8A253; --gold-light: #E2C685;
+      --text-dark: #162235; --text-muted: #5C6470;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--cream); color: var(--text-dark); font-family: 'Plus Jakarta Sans', sans-serif; padding-bottom: 60px; }
 
     #pin-screen {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: radial-gradient(circle at top, #152C4E 0%, var(--navy) 100%);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 500;
+      display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 500;
     }
     .pin-card {
-      background: var(--cream-card);
-      border: 2px solid var(--gold);
-      border-radius: 20px;
-      padding: 28px 22px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
+      background: var(--cream-card); border: 2px solid var(--gold); border-radius: 20px;
+      padding: 28px 22px; width: 100%; max-width: 380px; text-align: center;
       box-shadow: 0 15px 35px rgba(0,0,0,0.4);
     }
     .pin-card h1 { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--navy); }
 
     .bill-alert-banner {
-      display: none;
-      position: sticky;
-      top: 0;
-      z-index: 120;
+      display: none; position: sticky; top: 0; z-index: 120;
       background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
-      color: var(--navy);
-      padding: 11px 14px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-      border-bottom: 2px solid var(--navy);
-      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
-      cursor: pointer;
+      color: var(--navy); padding: 11px 14px; text-align: center; font-weight: 800; font-size: 0.9rem;
+      border-bottom: 2px solid var(--navy); cursor: pointer;
     }
 
     .admin-header {
       background: radial-gradient(circle at top, #152C4E 0%, var(--navy) 100%);
-      color: var(--gold-light);
-      padding: 16px;
-      text-align: center;
-      border-bottom: 3px solid var(--gold);
+      color: var(--gold-light); padding: 16px; text-align: center; border-bottom: 3px solid var(--gold);
     }
     .admin-header h1 { font-family: 'Great Vibes', cursive; font-size: 2.2rem; font-weight: 400; color: var(--gold-light); }
     .admin-header p { font-family: 'Cormorant Garamond', serif; font-size: 0.85rem; letter-spacing: 1.5px; color: #D8C7A1; text-transform: uppercase; }
 
     .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 10px 12px;
-      background: var(--cream-card);
-      border-bottom: 1px solid rgba(200,162,83,0.45);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      scrollbar-width: none;
+      display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px;
+      background: var(--cream-card); border-bottom: 1px solid rgba(200,162,83,0.45);
+      position: sticky; top: 0; z-index: 50; scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      white-space: nowrap;
-      padding: 8px 13px;
-      border-radius: 99px;
-      border: 1.2px solid var(--gold);
-      background: var(--cream);
-      color: var(--navy);
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
+      white-space: nowrap; padding: 8px 13px; border-radius: 99px;
+      border: 1.2px solid var(--gold); background: var(--cream); color: var(--navy);
+      font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: var(--navy); color: var(--gold-light); }
 
     .badge-pill {
-      display: inline-block;
-      background: #9A742C;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.72rem;
-      padding: 1px 7px;
-      border-radius: 99px;
-      margin-left: 4px;
+      display: inline-block; background: #9A742C; color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.72rem;
+      padding: 1px 7px; border-radius: 99px; margin-left: 4px;
     }
-    .badge-alert {
-      background: #b91c1c;
-      color: #fff;
-      animation: pulseBadge 1.2s infinite;
-    }
-    @keyframes pulseBadge {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.15); }
-    }
+    .badge-alert { background: #b91c1c; color: #fff; animation: pulseBadge 1.2s infinite; }
+    @keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
 
     .container { max-width: 560px; margin: 0 auto; padding: 14px 16px; }
     .card {
-      background: var(--cream-card);
-      border: 1.5px solid rgba(200, 162, 83, 0.65);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--cream-card); border: 1.5px solid rgba(200, 162, 83, 0.65);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
       box-shadow: 0 3px 10px rgba(11, 25, 44, 0.05);
     }
+    .rush-order-card { background: #FEE2E2 !important; border: 2px solid #DC2626 !important; }
     .bill-golden-card {
       background: linear-gradient(135deg, #FFF8E6 0%, #F7E7BE 100%);
-      border: 2px solid #B88E3D;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(184, 142, 61, 0.28);
+      border: 2px solid #B88E3D; border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
-    .section-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 10px;
-    }
-
-    .hist-pills { display: flex; gap: 8px; margin-bottom: 12px; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+        .hist-pills { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .hist-pill {
-      flex: 1;
-      padding: 8px;
-      border-radius: 10px;
-      border: 1.2px solid var(--gold);
-      background: #fff;
-      color: var(--navy);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
+      flex: 1; min-width: 72px; padding: 8px 6px; border-radius: 10px;
+      border: 1.2px solid var(--gold); background: #fff; color: var(--navy);
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
     .hist-pill.active { background: var(--navy); color: var(--gold-light); }
     .summary-strip {
-      display: flex;
-      justify-content: space-around;
-      background: var(--navy);
-      color: var(--gold-light);
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-      text-align: center;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--navy); color: var(--gold-light);
+      border: 1.5px solid var(--gold); border-radius: 14px; padding: 12px 8px; margin-bottom: 14px; text-align: center;
     }
 
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      border: 1.2px solid rgba(200,162,83,0.75);
-      border-radius: 10px;
-      background: #fff;
-      font-size: 0.9rem;
-      color: var(--text-dark);
+    input {
+      width: 100%; padding: 10px 12px; margin-bottom: 10px;
+      border: 1.2px solid rgba(200,162,83,0.75); border-radius: 10px;
+      background: #fff; font-size: 0.9rem; color: var(--text-dark);
     }
     .btn-royal {
-      width: 100%;
-      background: linear-gradient(135deg, var(--navy-light), var(--navy));
-      color: var(--gold-light);
-      border: 1.5px solid var(--gold);
-      padding: 10px 16px;
-      border-radius: 99px;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; background: linear-gradient(135deg, var(--navy-light), var(--navy));
+      color: var(--gold-light); border: 1.5px solid var(--gold); padding: 10px 16px;
+      border-radius: 99px; font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; cursor: pointer;
     }
     .btn-gold {
-      width: 100%;
-      background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
-      color: var(--navy);
-      border: 1px solid #FFF2CC;
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 700;
-      font-size: 1.02rem;
-      cursor: pointer;
+      width: 100%; background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
+      color: var(--navy); border: 1px solid #FFF2CC; padding: 9px 16px;
+      border-radius: 99px; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.02rem; cursor: pointer;
     }
 
+    .mode-toggle-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mode-pill {
+      flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid var(--gold);
+      background: #fff; color: var(--navy); font-weight: 800; font-size: 0.85rem; cursor: pointer; text-align: center;
+    }
+    .mode-pill.active { background: var(--navy); color: var(--gold-light); }
+
+    .pay-tag-online { background: #DBEAFE; color: #1D4ED8; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; }
+    .pay-tag-cash { background: #DCFCE7; color: #15803D; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; }
+
+    .thermal-slip {
+      background: #fff; color: #000; font-family: 'Courier New', Courier, monospace;
+      font-size: 12px; line-height: 1.45; padding: 14px 12px;
+      border: 1.5px dashed #333; border-radius: 6px; max-width: 300px; margin: 0 auto 12px;
+    }
+    .thermal-slip hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
+    .t-row { display: flex; justify-content: space-between; gap: 6px; }
+
+    .cat-select-grid {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px;
+      background: #fff; padding: 10px; border-radius: 12px; border: 1.2px solid rgba(200,162,83,0.65);
+    }
+    .cat-pick-pill {
+      padding: 6px 12px; border-radius: 99px; border: 1.2px solid var(--gold);
+      background: var(--cream); color: var(--navy); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .cat-pick-pill.selected { background: var(--navy); color: var(--gold-light); }
+
+    .best-toggle-btn {
+      width: 100%; padding: 9px 12px; margin-bottom: 10px; border-radius: 10px;
+      border: 1.5px solid #D1D5DB; background: #F3F4F6; color: #374151;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .best-toggle-btn.on { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+
+    .cat-filter-strip { display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 12px 0; scrollbar-width: none; }
+    .cat-filter-strip::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      white-space: nowrap; padding: 7px 14px; border-radius: 99px;
+      border: 1.2px solid var(--gold); background: #fff; color: var(--navy);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-pill.active { background: var(--navy); color: var(--gold-light); }
+
+    .bestseller-badge {
+      display: inline-block; background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      color: #92400E; border: 1px solid #F59E0B; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+      letter-spacing: 0.4px; text-transform: uppercase; vertical-align: middle; margin-left: 6px;
+    }
     .cat-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff;
-      border: 1px solid var(--gold);
-      padding: 5px 10px;
-      border-radius: 99px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin: 0 6px 6px 0;
+      display: inline-flex; align-items: center; gap: 6px; background: #fff;
+      border: 1px solid var(--gold); padding: 5px 10px; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 600; margin: 0 5px 5px 0;
     }
-
     .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
     .table-tag { background: var(--navy); color: var(--gold-light); border: 1px solid var(--gold); padding: 3px 12px; border-radius: 99px; font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 0.98rem; }
     .order-meta { font-size: 0.85rem; font-weight: 700; color: #9A742C; }
     .order-body { font-size: 0.9rem; color: var(--text-dark); margin-bottom: 10px; line-height: 1.5; background: #fff; padding: 10px; border-radius: 10px; border: 1px solid rgba(200,162,83,0.3); }
-
     .dish-edit-row { display: flex; gap: 10px; align-items: center; }
-    .dish-thumb { width: 58px; height: 58px; border-radius: 10px; border: 1.5px solid var(--gold); object-fit: cover; flex-shrink: 0; }
-    .stock-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(200,162,83,0.3); }
+    .dish-thumb { width: 60px; height: 60px; border-radius: 10px; border: 1.5px solid var(--gold); object-fit: cover; flex-shrink: 0; }
+    .stock-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(200,162,83,0.3); flex-wrap: wrap; gap: 6px; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-receipt-zone, #print-receipt-zone * { visibility: visible !important; }
+      #print-receipt-zone {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 58mm !important; max-width: 100% !important; margin: 0 !important;
+        padding: 4px !important; border: none !important; background: #fff !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -236,18 +190,76 @@
   <div id="master-pin-modal" style="display:none; position:fixed; inset:0; background:rgba(11,25,44,0.82); justify-content:center; align-items:center; padding:20px; z-index:600;">
     <div class="pin-card">
       <h1 style="font-size:2.1rem;">🔒 Owner Vault</h1>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Master Owner PIN to access History, Menu, Reviews & Guests</p>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Master Owner PIN</p>
       <input type="password" id="master-pin-box" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
       <button type="button" class="btn-royal" onclick="verifyMasterPin()">Verify Owner Access</button>
       <button type="button" onclick="closeMasterModal()" style="margin-top:10px; background:none; border:none; color:var(--text-muted); font-size:0.85rem; text-decoration:underline; cursor:pointer;">Cancel</button>
     </div>
   </div>
 
-  <div id="dashboard" style="display:none;">
+  <!-- 2-Step Bill Generator & Thermal Slip Preview Modal -->
+  <div id="bill-gen-modal" style="display:none; position:fixed; inset:0; background:rgba(11,25,44,0.84); justify-content:center; align-items:center; padding:14px; z-index:650; overflow-y:auto;">
+    <div class="card" style="width:100%; max-width:410px; max-height:92vh; overflow-y:auto; border:2px solid var(--gold); margin:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="section-title" style="margin:0;" id="bm-title">🧾 Generate Table Bill</div>
+        <button type="button" onclick="closeBillGenModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">✕</button>
+      </div>
+
+      <!-- Step 1: GST, Charges & Payment Mode Input -->
+      <div id="bm-step-input">
+        <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid var(--gold); font-size:0.82rem; margin-bottom:10px; line-height:1.5;">
+          <div><b id="bm-rest-name">Desi Bites Restaurant</b> • <span id="bm-bill-no" style="color:#9A742C; font-weight:800;"></span></div>
+          <div id="bm-tax-ids" style="font-size:0.74rem; color:var(--text-muted);"></div>
+          <div style="margin-top:4px; color:var(--navy); font-weight:700;" id="bm-guest-line"></div>
+          <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(200,162,83,0.5);" id="bm-items-list"></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--navy);">GST (%)</label>
+            <input type="number" id="bm-gst-pct" value="0" min="0" step="0.5" oninput="recalcBillLive()" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--navy);">Packaging ₹</label>
+            <input type="number" id="bm-pack-amt" value="0" min="0" oninput="recalcBillLive()" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:var(--navy);">Extra ₹</label>
+            <input type="number" id="bm-extra-amt" value="0" min="0" oninput="recalcBillLive()" />
+          </div>
+        </div>
+
+        <div style="font-size:0.75rem; font-weight:700; color:var(--navy); margin-bottom:5px;">Select Payment Mode:</div>
+        <div class="mode-toggle-row">
+          <div class="mode-pill active" id="pm-online" onclick="selectPayMode('Online')">💳 Online (UPI)</div>
+          <div class="mode-pill" id="pm-cash" onclick="selectPayMode('Cash')">💵 Cash</div>
+        </div>
+
+        <div style="background:var(--navy); color:var(--gold-light); padding:10px 12px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span style="font-size:0.85rem;">Final Grand Total</span>
+          <b style="font-size:1.25rem;" id="bm-live-total">₹0</b>
+        </div>
+
+        <button type="button" class="btn-royal" onclick="showThermalPreview()">🧾 Generate Bill Preview →</button>
+      </div>
+
+      <!-- Step 2: Recheck & Print Thermal Slip -->
+      <div id="bm-step-preview" style="display:none;">
+        <div style="font-size:0.76rem; color:var(--text-muted); text-align:center; margin-bottom:8px;">Recheck bill slip below before printing & closing table:</div>
+        <div id="print-receipt-zone" class="thermal-slip"></div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button type="button" id="bm-back-btn" onclick="backToBillEdit()" style="flex:1; padding:9px; border-radius:99px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:700; cursor:pointer;">← Edit</button>
+          <button type="button" onclick="window.print()" style="flex:2; padding:9px; border-radius:99px; border:1.5px solid var(--gold); background:var(--navy); color:var(--gold-light); font-weight:700; cursor:pointer;">🖨️ Print Bill</button>
+        </div>
+        <button type="button" id="bm-settle-btn" class="btn-gold" onclick="confirmSettleBill()">✓ Payment Received & Close Table</button>
+      </div>
+    </div>
+  </div>
+    <div id="dashboard" style="display:none;">
     <div id="global-bill-banner" class="bill-alert-banner" onclick="showTab('pending')"></div>
 
     <div class="admin-header">
-      <h1>Spice Garden Cafe</h1>
+      <h1>Desi Bites Restaurant</h1>
       <p>Owner Control & Live Kitchen Counter</p>
       <button type="button" onclick="playSaGaPaSa(false)" style="margin-top:8px; background:rgba(200,162,83,0.2); border:1px solid var(--gold); color:var(--gold-light); padding:4px 12px; border-radius:99px; font-size:0.75rem; cursor:pointer;">
         🔔 Test Sa-Ga-Pa-Sa Bell
@@ -257,10 +269,21 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t-orders" onclick="showTab('orders')">New Orders <span class="badge-pill" id="badge-new">0</span></button>
       <button type="button" class="tab-btn" id="t-pending" onclick="showTab('pending')">Pending Payment <span class="badge-pill" id="badge-pay">0</span></button>
-      <button type="button" class="tab-btn" id="t-history" onclick="showTab('history')">History</button>
       <button type="button" class="tab-btn" id="t-menu" onclick="showTab('menu')">Menu</button>
-      <button type="button" class="tab-btn" id="t-feedback" onclick="showTab('feedback')">Reviews</button>
-      <button type="button" class="tab-btn" id="t-customers" onclick="showTab('customers')">Guests</button>
+      <button type="button" class="tab-btn" id="t-owner" onclick="showTab('owner')">🔒 Owner</button>
+    </div>
+
+    <div id="owner-sub-bar" style="display:none; background:#132743; padding:10px 12px; border-bottom:2px solid var(--gold); position:sticky; top:48px; z-index:45;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:0.75rem; color:var(--gold-light); font-weight:700; letter-spacing:1px;">✦ OWNER VAULT UNLOCKED</span>
+        <button type="button" onclick="lockOwnerVault()" style="background:#b91c1c; color:#fff; border:none; padding:3px 10px; border-radius:99px; font-size:0.72rem; font-weight:700; cursor:pointer;">🔒 Lock Now</button>
+      </div>
+      <div style="display:flex; gap:6px; overflow-x:auto;">
+        <button type="button" class="tab-btn active" id="sub-history" onclick="openOwnerSubTab('history')">History</button>
+        <button type="button" class="tab-btn" id="sub-settings" onclick="openOwnerSubTab('settings')">Bill Setup</button>
+        <button type="button" class="tab-btn" id="sub-feedback" onclick="openOwnerSubTab('feedback')">Reviews</button>
+        <button type="button" class="tab-btn" id="sub-customers" onclick="openOwnerSubTab('customers')">Guests</button>
+      </div>
     </div>
 
     <div class="container" id="sec-orders">
@@ -280,33 +303,47 @@
     </div>
 
     <div class="container" id="sec-history" style="display:none;">
-      <div class="section-title">Sales & Order History</div>
+      <div class="section-title">Sales & Online/Cash Ledger</div>
       <div class="hist-pills">
         <button type="button" class="hist-pill active" id="hp-today" onclick="renderHistory('today')">Today</button>
+        <button type="button" class="hist-pill" id="hp-yesterday" onclick="renderHistory('yesterday')">Yesterday</button>
         <button type="button" class="hist-pill" id="hp-week" onclick="renderHistory('week')">This Week</button>
         <button type="button" class="hist-pill" id="hp-month" onclick="renderHistory('month')">This Month</button>
       </div>
-
       <div class="summary-strip">
         <div>
-          <div style="font-size:0.75rem; color:#D8C7A1;">TOTAL ORDERS</div>
-          <div style="font-size:1.3rem; font-weight:700;" id="hist-count">0</div>
+          <div style="font-size:0.68rem; color:#D8C7A1;">TOTAL SALES (<span id="hist-count">0</span>)</div>
+          <div style="font-size:1.15rem; font-weight:800;" id="hist-revenue">₹0</div>
         </div>
-        <div style="border-left:1px solid rgba(200,162,83,0.4);"></div>
-        <div>
-          <div style="font-size:0.75rem; color:#D8C7A1;">FOOD SALES</div>
-          <div style="font-size:1.3rem; font-weight:700;" id="hist-revenue">₹0</div>
+        <div style="border-left:1px solid rgba(200,162,83,0.4);">
+          <div style="font-size:0.68rem; color:#93C5FD;">💳 ONLINE</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#93C5FD;" id="hist-online">₹0</div>
+        </div>
+        <div style="border-left:1px solid rgba(200,162,83,0.4);">
+          <div style="font-size:0.68rem; color:#86EFAC;">💵 CASH</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#86EFAC;" id="hist-cash">₹0</div>
         </div>
       </div>
-
       <div id="history-list">Loading history...</div>
+    </div>
+
+    <div class="container" id="sec-settings" style="display:none;">
+      <div class="card">
+        <div class="section-title">🧾 Restaurant Bill Header Setup</div>
+        <input type="text" id="cfg-rest-name" placeholder="Restaurant Name (e.g. Desi Bites Restaurant)" />
+        <input type="text" id="cfg-rest-addr" placeholder="Address / City (e.g. Main Market, Meerut)" />
+        <input type="text" id="cfg-gst-no" placeholder="GSTIN No. (Optional)" />
+        <input type="text" id="cfg-fssai-no" placeholder="FSSAI License No. (Optional)" />
+        <input type="number" id="cfg-bill-seq" placeholder="Next Bill Number (e.g. 1001)" />
+        <button type="button" class="btn-royal" onclick="saveBillSettings()">Save Restaurant Bill Details</button>
+      </div>
     </div>
 
     <div class="container" id="sec-menu" style="display:none;">
       <div class="card">
         <div class="section-title">Manage Food Categories</div>
         <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <input type="text" id="new-cat-name" placeholder="New Category (e.g. Mocktails, Chinese)" style="margin:0;" />
+          <input type="text" id="new-cat-name" placeholder="New Category (e.g. Thali, Mocktails)" style="margin:0;" />
           <button type="button" onclick="addCategory()" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:0 16px; border-radius:10px; font-weight:700; white-space:nowrap;">+ Add</button>
         </div>
         <div id="cat-chips-box"></div>
@@ -314,16 +351,21 @@
 
       <div class="card">
         <div class="section-title">+ Add New Dish</div>
-        <input type="text" id="add-name" placeholder="Dish Name (e.g. Butter Naan)" />
-        <input type="text" id="add-desc" placeholder="Short Description" />
-        <select id="add-cat"></select>
-        <input type="number" id="add-price" placeholder="Price in ₹ (e.g. 65)" />
+        <input type="text" id="add-name" placeholder="1. Dish Name * (e.g. Paneer Tikka)" />
+        <input type="text" id="add-desc" placeholder="2. Short Description * (Ingredients & taste)" />
+        <div style="font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:6px;">Select Category:</div>
+        <div class="cat-select-grid" id="add-cat-pills"></div>
+        <input type="number" id="add-price" placeholder="3. Price in ₹ * (e.g. 250)" />
+        <button type="button" id="new-best-btn" class="best-toggle-btn" onclick="toggleNewDishBest()">☆ Mark as Bestseller: OFF</button>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:4px;">4. Upload Dish Photo * (Required):</div>
         <input type="file" id="add-file" accept="image/*" onchange="pickNewPhoto(this)" style="padding:8px; background:#fff;" />
         <img id="add-preview" style="display:none; width:65px; height:65px; border-radius:10px; border:1.5px solid var(--gold); object-fit:cover; margin-bottom:10px;" />
         <button type="button" class="btn-royal" onclick="addNewDish()">Add Dish to Customer Menu</button>
       </div>
 
-      <div class="section-title" style="margin-top:16px;">Edit Menu, Prices & Stock</div>
+      <div class="section-title" style="margin-top:16px;">Browse & Edit Menu</div>
+      <input type="text" id="admin-menu-search" oninput="renderAdminMenuList()" placeholder="🔍 Search any dish by name..." style="border:2px solid var(--gold); font-weight:600; margin-bottom:8px;" />
+      <div class="cat-filter-strip" id="admin-cat-filter-bar"></div>
       <div id="menu-admin-list"></div>
     </div>
 
@@ -333,7 +375,6 @@
         <input type="text" id="google-link-input" placeholder="Paste Google Review URL here..." />
         <button type="button" class="btn-royal" onclick="saveGoogleLink()">Save Google Review Link</button>
       </div>
-
       <div class="section-title" style="margin-top:14px;">Manager Private Notes (1–3 Star Ratings)</div>
       <div id="feedback-list">Loading feedbacks...</div>
     </div>
@@ -343,75 +384,83 @@
       <div id="customers-list">Loading numbers...</div>
     </div>
   </div>
-<script>
+  <script>
   const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
-  const OWNER_PIN = "2580"; // Counter Staff PIN
-  const MASTER_PIN = "9999"; // Secret Owner PIN (Change this to your private 4-digit PIN)
-  let pendingProtectedTab = null;
-  const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=300&q=80";
-  const DEFAULT_CATS = ["Starters", "Main Course", "Roti & Breads", "Rice & Biryani", "Beverages"];
+  const OWNER_PIN = "2580";
+  const MASTER_PIN = "9999";
+  const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=80";
   const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
+  const VERIFIED_CAT_PHOTOS = {
+    "Thali & Combos": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80",
+    "Tandoor & Starters": "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&q=80",
+    "Indian Main Course": "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80",
+    "Roti, Naan & Paratha": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80",
+    "Rice & Biryani": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&q=80",
+    "South Indian": "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&q=80",
+    "Chinese & Momos": "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&q=80",
+    "Pizza, Burger & Sandwich": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80",
+    "Snacks & Maggi": "https://images.unsplash.com/photo-1576107232684-1279f390859f?w=400&q=80",
+    "Beverages & Shakes": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80",
+    "Salad, Raita & Desserts": "https://images.unsplash.com/photo-1589119908995-c6837fa14848?w=400&q=80",
+    "Jain Special": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80"
+  };
+
   let allOrdersCache = {};
+  let pendingSessionsMap = {};
+  let activeBillSession = null;
+  let selectedPayMode = "Online";
+  let billConfig = { restName: "Desi Bites Restaurant", restAddr: "Pure Vegetarian Royal Dining", gstNo: "", fssaiNo: "", nextBillNo: 1001 };
+
   let currentHistoryPeriod = "today";
   let menuData = {};
   let categoriesList = [];
+  let selectedNewCat = "";
+  let newDishIsBest = false;
+  let selectedAdminFilter = "ALL";
   let initialSyncDone = false;
   let seenOrderKeys = new Set();
   let seenBillKeys = new Set();
+  let seenRushKeys = new Set();
   let sharedAudioCtx = null;
+  let isOwnerVaultOpen = false;
   window.pickedImg = "";
 
   function getUnlockedAudio() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
-    if (sharedAudioCtx.state === "suspended") {
-      sharedAudioCtx.resume().catch(() => {});
-    }
+    if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
     return sharedAudioCtx;
   }
 
   document.addEventListener("touchstart", getUnlockedAudio, { passive: true });
   document.addEventListener("click", getUnlockedAudio, { passive: true });
 
-  // Sa-Ga-Pa-Sa Luxury Harp Chime
-  function playSaGaPaSa(isBillRequest) {
+  function playSaGaPaSa(isUrgent) {
     try {
       const ctx = getUnlockedAudio();
       if (!ctx) return;
-
       const triggerMelody = (offsetSec) => {
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // Sa - Ga - Pa - Sa
-        notes.forEach((f, i) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
           const startAt = ctx.currentTime + offsetSec + i * 0.13;
-          o.type = "sine";
-          o.frequency.setValueAtTime(f, startAt);
+          o.type = "sine"; o.frequency.setValueAtTime(f, startAt);
           g.gain.setValueAtTime(0.001, startAt);
           g.gain.linearRampToValueAtTime(0.65, startAt + 0.02);
           g.gain.exponentialRampToValueAtTime(0.001, startAt + 0.75);
-          o.connect(g);
-          g.connect(ctx.destination);
-          o.start(startAt);
-          o.stop(startAt + 0.8);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(startAt); o.stop(startAt + 0.8);
         });
       };
-
-      const run = () => {
-        triggerMelody(0);
-        if (isBillRequest) triggerMelody(0.68);
-      };
-
-      if (ctx.state === "suspended") ctx.resume().then(run);
-      else run();
+      const run = () => { triggerMelody(0); if (isUrgent) triggerMelody(0.68); };
+      if (ctx.state === "suspended") ctx.resume().then(run); else run();
     } catch (e) {}
   }
 
   function unlockAdmin() {
     const val = document.getElementById("pin-box").value.trim();
-    if (val === OWNER_PIN) {
+    if (val === OWNER_PIN || val === MASTER_PIN) {
       try { sessionStorage.setItem("sg_admin_ok", "true"); } catch (e) {}
       document.getElementById("pin-screen").style.display = "none";
       document.getElementById("dashboard").style.display = "block";
@@ -423,17 +472,11 @@
     }
   }
 
-  document.getElementById("pin-box").addEventListener("keyup", function(e) {
-    if (e.key === "Enter" || this.value.length === 4) unlockAdmin();
-  });
+  document.getElementById("pin-box").addEventListener("keyup", function(e) { if (e.key === "Enter" || this.value.length === 4) unlockAdmin(); });
+  document.getElementById("master-pin-box").addEventListener("keyup", function(e) { if (e.key === "Enter" || this.value.length === 4) verifyMasterPin(); });
 
   function startDashboard() {
-    loadOrders();
-    loadCategories();
-    loadMenu();
-    loadFeedbacks();
-    loadGoogleLink();
-    loadCustomers();
+    loadBillSettings(); loadOrders(); loadCategories(); loadMenu(); loadFeedbacks(); loadGoogleLink(); loadCustomers();
     setInterval(loadOrders, 4000);
   }
 
@@ -446,82 +489,518 @@
   } catch (e) {}
 
   function showTab(name) {
-    const protectedTabs = ["history", "menu", "feedback", "customers"];
-    if (protectedTabs.includes(name)) {
-      pendingProtectedTab = name;
+    if (name === "owner") {
+      if (isOwnerVaultOpen) { openOwnerVaultUI(); return; }
       document.getElementById("master-pin-box").value = "";
       document.getElementById("master-pin-modal").style.display = "flex";
       setTimeout(() => document.getElementById("master-pin-box").focus(), 100);
       return;
     }
-    openTabDirectly(name);
+    isOwnerVaultOpen = false;
+    document.getElementById("owner-sub-bar").style.display = "none";
+    document.getElementById("t-owner").classList.remove("active");
+    ["orders", "pending", "menu"].forEach(t => {
+      document.getElementById("t-" + t).classList.toggle("active", t === name);
+      document.getElementById("sec-" + t).style.display = (t === name) ? "block" : "none";
+    });
+    ["history", "settings", "feedback", "customers"].forEach(s => { document.getElementById("sec-" + s).style.display = "none"; });
+    if (name === "menu") { loadCategories(); loadMenu(); }
   }
 
-  function openTabDirectly(name) {
-    ["orders", "pending", "history", "menu", "feedback", "customers"].forEach(t => {
-      const tabEl = document.getElementById("t-" + t);
-      const secEl = document.getElementById("sec-" + t);
-      if (tabEl) tabEl.classList.toggle("active", t === name);
-      if (secEl) secEl.style.display = t === name ? "block" : "none";
+  function openOwnerVaultUI() {
+    isOwnerVaultOpen = true;
+    ["orders", "pending", "menu"].forEach(t => {
+      document.getElementById("t-" + t).classList.remove("active");
+      document.getElementById("sec-" + t).style.display = "none";
     });
-    if (name === "history") renderHistory(currentHistoryPeriod);
-    if (name === "menu") { loadCategories(); loadMenu(); }
-    if (name === "feedback") { loadGoogleLink(); loadFeedbacks(); }
-    if (name === "customers") loadCustomers();
+    document.getElementById("t-owner").classList.add("active");
+    document.getElementById("owner-sub-bar").style.display = "block";
+    openOwnerSubTab("history");
+  }
+
+  function openOwnerSubTab(subName) {
+    ["history", "settings", "feedback", "customers"].forEach(s => {
+      document.getElementById("sub-" + s).classList.toggle("active", s === subName);
+      document.getElementById("sec-" + s).style.display = (s === subName) ? "block" : "none";
+    });
+    if (subName === "history") renderHistory(currentHistoryPeriod);
+    if (subName === "settings") loadBillSettings();
+    if (subName === "feedback") { loadGoogleLink(); loadFeedbacks(); }
+    if (subName === "customers") loadCustomers();
   }
 
   function verifyMasterPin() {
-    const val = document.getElementById("master-pin-box").value.trim();
-    if (val === MASTER_PIN) {
+    if (document.getElementById("master-pin-box").value.trim() === MASTER_PIN) {
       document.getElementById("master-pin-modal").style.display = "none";
-      if (pendingProtectedTab) {
-        openTabDirectly(pendingProtectedTab);
-        pendingProtectedTab = null;
-      }
+      openOwnerVaultUI();
     } else {
       alert("❌ Wrong Master Owner PIN!");
       document.getElementById("master-pin-box").value = "";
     }
   }
-
-  function closeMasterModal() {
-    document.getElementById("master-pin-modal").style.display = "none";
-    pendingProtectedTab = null;
+  function closeMasterModal() { document.getElementById("master-pin-modal").style.display = "none"; }
+  function lockOwnerVault() { isOwnerVaultOpen = false; showTab("orders"); }
+    async function loadBillSettings() {
+    try {
+      const res = await fetch(`${DB_URL}/settings/billConfig.json`);
+      const cfg = await res.json();
+      if (cfg) billConfig = { ...billConfig, ...cfg };
+      document.getElementById("cfg-rest-name").value = billConfig.restName || "";
+      document.getElementById("cfg-rest-addr").value = billConfig.restAddr || "";
+      document.getElementById("cfg-gst-no").value = billConfig.gstNo || "";
+      document.getElementById("cfg-fssai-no").value = billConfig.fssaiNo || "";
+      document.getElementById("cfg-bill-seq").value = billConfig.nextBillNo || 1001;
+    } catch (e) {}
   }
 
-  async function loadCategories() {
+  async function saveBillSettings() {
+    billConfig = {
+      restName: document.getElementById("cfg-rest-name").value.trim() || "Desi Bites Restaurant",
+      restAddr: document.getElementById("cfg-rest-addr").value.trim() || "Pure Vegetarian Dining",
+      gstNo: document.getElementById("cfg-gst-no").value.trim().toUpperCase(),
+      fssaiNo: document.getElementById("cfg-fssai-no").value.trim(),
+      nextBillNo: Number(document.getElementById("cfg-bill-seq").value) || 1001
+    };
+    await fetch(`${DB_URL}/settings/billConfig.json`, { method: "PUT", body: JSON.stringify(billConfig) });
+    alert("✅ Restaurant GST, FSSAI & Bill Header saved!");
+  }
+
+  async function loadOrders() {
+    try {
+      const res = await fetch(`${DB_URL}/orders.json`);
+      const data = (await res.json()) || {};
+      allOrdersCache = data;
+      const now = Date.now();
+      const recentKeys = Object.keys(data).reverse().filter(k => data[k] && data[k].createdAt && (now - data[k].createdAt <= TWO_HOURS_MS));
+      const newFoodKeys = recentKeys.filter(k => data[k].type !== "BILL_REQUEST" && data[k].status === "Pending");
+
+      const sessMap = {};
+      recentKeys.slice().reverse().forEach(k => {
+        const o = data[k];
+        if (!o || o.status === "Paid" || o.billId) return;
+        const isServedFood = (o.type !== "BILL_REQUEST" && o.status === "Done");
+        const isBillReq = (o.type === "BILL_REQUEST" && (o.status === "Pending" || o.status === "BillSent"));
+        if (!isServedFood && !isBillReq) return;
+
+        const custSig = (o.guestPhone || o.guestName || "walkin").trim().toLowerCase();
+        const sKey = `T${o.table}_${custSig}`;
+        if (!sessMap[sKey]) {
+          sessMap[sKey] = {
+            sKey, table: String(o.table), guestName: o.guestName || "Guest", guestPhone: o.guestPhone || "",
+            orderKeys: [], itemsList: [], foodTotal: 0, billKey: null, lastTime: o.time || ""
+          };
+        }
+        sessMap[sKey].orderKeys.push(k);
+        if (o.guestName) sessMap[sKey].guestName = o.guestName;
+        if (o.guestPhone) sessMap[sKey].guestPhone = o.guestPhone;
+        sessMap[sKey].lastTime = o.time || "";
+        if (isServedFood) {
+          sessMap[sKey].itemsList.push({ text: o.items, price: Number(o.total) || 0 });
+          sessMap[sKey].foodTotal += (Number(o.total) || 0);
+        }
+        if (isBillReq) {
+          sessMap[sKey].billKey = k;
+          sessMap[sKey].preferredPayMode = o.preferredPayMode || "Online";
+        }
+      });
+
+      pendingSessionsMap = sessMap;
+      const pendingList = Object.values(sessMap);
+      const activeBillRequests = pendingList.filter(t => t.billKey);
+
+      let hasBrandNewOrder = false, hasBrandNewBillReq = false, hasBrandNewRush = false;
+      newFoodKeys.forEach(k => {
+        if (!seenOrderKeys.has(k)) { seenOrderKeys.add(k); if (initialSyncDone) hasBrandNewOrder = true; }
+        if (data[k].rushAlert && !seenRushKeys.has(k)) { seenRushKeys.add(k); if (initialSyncDone) hasBrandNewRush = true; }
+      });
+      activeBillRequests.forEach(t => {
+        if (!seenBillKeys.has(t.billKey)) { seenBillKeys.add(t.billKey); if (initialSyncDone) hasBrandNewBillReq = true; }
+      });
+      initialSyncDone = true;
+
+      if (hasBrandNewBillReq || hasBrandNewRush) playSaGaPaSa(true);
+      else if (hasBrandNewOrder) playSaGaPaSa(false);
+
+      document.getElementById("badge-new").innerText = newFoodKeys.length;
+      const payBadge = document.getElementById("badge-pay");
+      payBadge.innerText = pendingList.length;
+      payBadge.classList.toggle("badge-alert", activeBillRequests.length > 0);
+
+      const banner = document.getElementById("global-bill-banner");
+      if (activeBillRequests.length > 0) {
+        banner.style.display = "block";
+        banner.innerHTML = `🔔 ${activeBillRequests.map(t => "Table #" + t.table).join(", ")} Requested Final Bill! &nbsp;<u>Tap to Generate Bill →</u>`;
+      } else banner.style.display = "none";
+
+      const ordersBox = document.getElementById("orders-container");
+      if (newFoodKeys.length === 0) {
+        ordersBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No new kitchen orders right now.</div>`;
+      } else {
+        newFoodKeys.sort((a, b) => (data[b].rushAlert ? 1 : 0) - (data[a].rushAlert ? 1 : 0));
+        ordersBox.innerHTML = newFoodKeys.map(k => {
+          const o = data[k], isRush = Boolean(o.rushAlert);
+          const rushBadge = isRush ? `<div style="background:#DC2626; color:#fff; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:8px; margin-bottom:8px; text-align:center;">🔥 GUEST REMINDER (10+ MIN) — PREPARE FAST!</div>` : "";
+          return `
+            <div class="card ${isRush ? 'rush-order-card' : ''}" style="border-left: 5px solid ${isRush ? '#DC2626' : 'var(--navy)'};">
+              ${rushBadge}
+              <div class="order-header">
+                <span class="table-tag" style="${isRush ? 'background:#DC2626; color:#fff;' : ''}">Table #${o.table}${o.guestName ? ` • ${o.guestName}` : ''}</span>
+                <span class="order-meta" style="${isRush ? 'color:#B91C1C;' : ''}">₹${o.total} • ${o.time}</span>
+              </div>
+              ${o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${o.guestPhone}</div>` : ''}
+              <div class="order-body">${o.items}</div>
+              <button type="button" class="btn-gold" onclick="markOrderServed('${k}')">✓ Mark as Served</button>
+            </div>`;
+        }).join("");
+      }
+
+      const payBox = document.getElementById("pending-pay-container");
+      if (pendingList.length === 0) {
+        payBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No tables with pending payment.</div>`;
+      } else {
+        pendingList.sort((a, b) => (b.billKey ? 1 : 0) - (a.billKey ? 1 : 0));
+        payBox.innerHTML = pendingList.map(t => {
+          const hasBillReq = Boolean(t.billKey);
+          const safeKey = t.sKey.replace(/'/g, "\\'");
+          const modePrefBadge = hasBillReq
+            ? `<div style="margin-bottom:8px; text-align:center;"><span class="${t.preferredPayMode === 'Cash' ? 'pay-tag-cash' : 'pay-tag-online'}" style="font-size:0.78rem; padding:4px 12px;">Guest Selected: ${t.preferredPayMode === 'Cash' ? '💵 CASH AT TABLE' : '💳 ONLINE (UPI / CARD)'}</span></div>`
+            : "";
+          const actionArea = hasBillReq
+            ? `${modePrefBadge}<button type="button" class="btn-gold" onclick="openBillGenerator('${safeKey}')">🧾 Generate Bill & Close Table #${t.table}</button>`
+            : `<div style="font-size:0.82rem; color:#9A742C; font-weight:700; text-align:center; padding:8px; background:rgba(200,162,83,0.14); border:1px dashed var(--gold); border-radius:10px;">⏳ Dining in Progress — Waiting for Guest Bill Request</div>`;
+          return `
+            <div class="${hasBillReq ? 'bill-golden-card' : 'card'}">
+              <div class="order-header">
+                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#0B192C;' : ''}">${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${t.table} • ${t.guestName}</span>
+                <span class="order-meta">Food: ₹${t.foodTotal} • ${t.lastTime}</span>
+              </div>
+              ${t.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${t.guestPhone}</div>` : ''}
+              <div class="order-body">• ${t.itemsList.length > 0 ? t.itemsList.map(i => `${i.text} (₹${i.price})`).join("<br>• ") : "Items served"}</div>
+              ${actionArea}
+            </div>`;
+        }).join("");
+      }
+
+      if (document.getElementById("sec-history").style.display === "block") renderHistory(currentHistoryPeriod);
+    } catch (e) {}
+  }
+
+  async function markOrderServed(key) {
+    await fetch(`${DB_URL}/orders/${key}.json`, { method: "PATCH", body: JSON.stringify({ status: "Done", rushAlert: false }) });
+    loadOrders();
+  }
+
+  function openBillGenerator(sKey) {
+    const sess = pendingSessionsMap[sKey];
+    if (!sess) return;
+    activeBillSession = { ...sess, billNo: "DB-" + (billConfig.nextBillNo || 1001) };
+    selectedPayMode = sess.preferredPayMode || "Online";
+    document.getElementById("pm-online").classList.toggle("active", selectedPayMode === "Online");
+    document.getElementById("pm-cash").classList.toggle("active", selectedPayMode === "Cash");
+    document.getElementById("bm-gst-pct").value = 0;
+    document.getElementById("bm-pack-amt").value = 0;
+    document.getElementById("bm-extra-amt").value = 0;
+
+    document.getElementById("bm-rest-name").innerText = billConfig.restName;
+    document.getElementById("bm-bill-no").innerText = "#" + activeBillSession.billNo;
+    let taxParts = [];
+    if (billConfig.gstNo) taxParts.push("GSTIN: " + billConfig.gstNo);
+    if (billConfig.fssaiNo) taxParts.push("FSSAI: " + billConfig.fssaiNo);
+    document.getElementById("bm-tax-ids").innerText = taxParts.join(" | ") || "Tax & License No. not added";
+    document.getElementById("bm-guest-line").innerText = `Table #${sess.table} • Customer: ${sess.guestName}`;
+    document.getElementById("bm-items-list").innerHTML = sess.itemsList.map(i => `<div class="t-row"><span>${i.text}</span><b>₹${i.price}</b></div>`).join("");
+
+    document.getElementById("bm-step-input").style.display = "block";
+    document.getElementById("bm-step-preview").style.display = "none";
+    document.getElementById("bm-back-btn").style.display = "block";
+    document.getElementById("bm-settle-btn").style.display = "block";
+    recalcBillLive();
+    document.getElementById("bill-gen-modal").style.display = "flex";
+  }
+
+  function selectPayMode(mode) {
+    selectedPayMode = mode;
+    document.getElementById("pm-online").classList.toggle("active", mode === "Online");
+    document.getElementById("pm-cash").classList.toggle("active", mode === "Cash");
+  }
+
+  function recalcBillLive() {
+    if (!activeBillSession) return;
+    const sub = activeBillSession.foodTotal;
+    const gstPct = Math.max(0, Number(document.getElementById("bm-gst-pct").value) || 0);
+    const packAmt = Math.max(0, Number(document.getElementById("bm-pack-amt").value) || 0);
+    const extraAmt = Math.max(0, Number(document.getElementById("bm-extra-amt").value) || 0);
+    const gstAmt = Math.round((sub * gstPct) / 100);
+    const grandTotal = sub + gstAmt + packAmt + extraAmt;
+    activeBillSession.calc = { sub, gstPct, gstAmt, packAmt, extraAmt, grandTotal };
+    document.getElementById("bm-live-total").innerText = "₹" + grandTotal;
+  }
+
+  function buildThermalReceiptHTML(billObj) {
+    const c = billObj.calc;
+    return `
+      <div style="text-align:center;">
+        <b style="font-size:14px;">${billConfig.restName.toUpperCase()}</b><br/>
+        <span style="font-size:10px;">${billConfig.restAddr || ""}</span><br/>
+        ${billConfig.gstNo ? `<span style="font-size:10px;">GSTIN: ${billConfig.gstNo}</span><br/>` : ''}
+        ${billConfig.fssaiNo ? `<span style="font-size:10px;">FSSAI: ${billConfig.fssaiNo}</span><br/>` : ''}
+      </div>
+      <hr/>
+      <div class="t-row"><span>Bill: <b>#${billObj.billNo}</b></span><span>Tbl: <b>#${billObj.table}</b></span></div>
+      <div class="t-row"><span>Guest: <b>${billObj.guestName}</b></span><span>${billObj.timeStr}</span></div>
+      <hr/>
+      ${billObj.itemsList.map(i => `<div class="t-row"><span>${i.text}</span><span>₹${i.price}</span></div>`).join("")}
+      <hr/>
+      <div class="t-row"><span>Food Subtotal</span><span>₹${c.sub}</span></div>
+      ${c.gstAmt > 0 ? `<div class="t-row"><span>GST (${c.gstPct}%)</span><span>₹${c.gstAmt}</span></div>` : ''}
+      ${c.packAmt > 0 ? `<div class="t-row"><span>Packaging</span><span>₹${c.packAmt}</span></div>` : ''}
+      ${c.extraAmt > 0 ? `<div class="t-row"><span>Extra Charges</span><span>₹${c.extraAmt}</span></div>` : ''}
+      <hr/>
+      <div class="t-row" style="font-size:14px;"><b>GRAND TOTAL</b><b>₹${c.grandTotal}</b></div>
+      <div class="t-row" style="font-size:11px; margin-top:3px;"><span>Payment Mode:</span><b>${billObj.payMode.toUpperCase()}</b></div>
+      <hr/>
+      <div style="text-align:center; font-size:10px;">Thank You for Dining With Us!<br/>Visit Again 🙏</div>`;
+  }
+
+  function showThermalPreview() {
+    recalcBillLive();
+    const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    activeBillSession.payMode = selectedPayMode;
+    activeBillSession.timeStr = nowStr;
+    document.getElementById("print-receipt-zone").innerHTML = buildThermalReceiptHTML(activeBillSession);
+    document.getElementById("bm-step-input").style.display = "none";
+    document.getElementById("bm-step-preview").style.display = "block";
+  }
+
+  function backToBillEdit() {
+    document.getElementById("bm-step-preview").style.display = "none";
+    document.getElementById("bm-step-input").style.display = "block";
+  }
+
+  function closeBillGenModal() { document.getElementById("bill-gen-modal").style.display = "none"; }
+
+  async function confirmSettleBill() {
+    if (!activeBillSession) return;
+    const btn = document.getElementById("bm-settle-btn");
+    btn.disabled = true; btn.innerText = "Closing Table...";
+    const now = Date.now();
+    const bId = activeBillSession.billNo + "_" + now;
+    const c = activeBillSession.calc;
+
+    const updates = {};
+    activeBillSession.orderKeys.forEach(k => {
+      updates[`${k}/status`] = "Paid";
+      updates[`${k}/billId`] = bId;
+      updates[`${k}/billNo`] = activeBillSession.billNo;
+      updates[`${k}/paidAt`] = now;
+      updates[`${k}/payMode`] = activeBillSession.payMode;
+      updates[`${k}/finalCollected`] = c.grandTotal;
+      updates[`${k}/gstPct`] = c.gstPct;
+      updates[`${k}/gstAmt`] = c.gstAmt;
+      updates[`${k}/packAmt`] = c.packAmt;
+      updates[`${k}/extraAmt`] = c.extraAmt;
+    });
+
+    await fetch(`${DB_URL}/orders.json`, { method: "PATCH", body: JSON.stringify(updates) });
+    billConfig.nextBillNo = (Number(billConfig.nextBillNo) || 1001) + 1;
+    await fetch(`${DB_URL}/settings/billConfig/nextBillNo.json`, { method: "PUT", body: JSON.stringify(billConfig.nextBillNo) });
+
+    btn.disabled = false; btn.innerText = "✓ Payment Received & Close Table";
+    closeBillGenModal();
+    loadOrders();
+  }
+    function toggleHistGroup(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (el.style.display === "none") ? "block" : "none";
+  }
+
+  function reprintHistoryBill(bId) {
+    const s = window._historyBillsMap && window._historyBillsMap[bId];
+    if (!s) return;
+    const billObj = {
+      billNo: s.billNo || "DB-OLD", table: s.table, guestName: s.guestName || "Guest",
+      timeStr: s.lastTime, payMode: s.payMode || "Cash",
+      itemsList: s.itemObjs,
+      calc: { sub: s.foodSub, gstPct: s.gstPct || 0, gstAmt: s.gstAmt || 0, packAmt: s.packAmt || 0, extraAmt: s.extraAmt || 0, grandTotal: s.total }
+    };
+    document.getElementById("print-receipt-zone").innerHTML = buildThermalReceiptHTML(billObj);
+    document.getElementById("bm-step-input").style.display = "none";
+    document.getElementById("bm-step-preview").style.display = "block";
+    document.getElementById("bm-back-btn").style.display = "none";
+    document.getElementById("bm-settle-btn").style.display = "none";
+    document.getElementById("bill-gen-modal").style.display = "flex";
+  }
+
+  function renderSessionCardHTML(s, showDate) {
+    const dateLabel = (showDate && s.date) ? `${s.date} • ` : "";
+    const modeBadge = s.allPaid
+      ? (s.payMode === "Online" ? `<span class="pay-tag-online">💳 ONLINE</span>` : `<span class="pay-tag-cash">💵 CASH</span>`)
+      : `<span style="color:#9A742C; font-weight:700; font-size:0.72rem;">● Unsettled</span>`;
+    const reprintBtn = s.allPaid
+      ? `<button type="button" onclick="reprintHistoryBill('${s.id}')" style="background:#fff; border:1px solid var(--gold); color:var(--navy); padding:2px 9px; border-radius:99px; font-size:0.72rem; font-weight:700; cursor:pointer;">🖨️ Reprint</button>`
+      : "";
+    const extraNote = (s.total > s.foodSub) ? ` <span style="font-size:0.72rem; color:var(--text-muted);">(Food ₹${s.foodSub} + Tax/Charges ₹${s.total - s.foodSub})</span>` : "";
+
+    return `
+      <div class="card" style="padding:12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px;">
+          <b style="color:var(--navy);">${s.billNo ? `#${s.billNo} • ` : ''}Table #${s.table} ${s.guestName ? `• ${s.guestName}` : ''}</b>
+          <span style="font-weight:800; color:#9A742C;">₹${s.total}</span>
+        </div>
+        ${extraNote ? `<div style="margin-bottom:4px;">${extraNote}</div>` : ''}
+        <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px; line-height:1.45;">• ${s.items.join("<br>• ")}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted);">
+          <span>${dateLabel}${s.lastTime}</span>
+          <div style="display:flex; gap:6px; align-items:center;">${modeBadge}${reprintBtn}</div>
+        </div>
+      </div>`;
+  }
+
+  function renderHistory(period) {
+    currentHistoryPeriod = period;
+    ["today", "yesterday", "week", "month"].forEach(p => document.getElementById("hp-" + p).classList.toggle("active", p === period));
+    const now = Date.now(), startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    const todayStartMs = startOfToday.getTime(), yesterdayStartMs = todayStartMs - 86400000;
+    let minTs = todayStartMs, maxTs = now + 60000;
+    if (period === "yesterday") { minTs = yesterdayStartMs; maxTs = todayStartMs - 1; }
+    else if (period === "week") minTs = todayStartMs - 6 * 86400000;
+    else if (period === "month") minTs = todayStartMs - 29 * 86400000;
+
+    const foodOrders = Object.keys(allOrdersCache).map(k => allOrdersCache[k])
+      .filter(o => o && o.type !== "BILL_REQUEST" && o.createdAt && o.createdAt >= minTs && o.createdAt <= maxTs)
+      .sort((a, b) => a.createdAt - b.createdAt);
+
+    const sessions = [], settledMap = {}, openByGuest = {};
+    foodOrders.forEach(o => {
+      const dObj = new Date(o.createdAt);
+      if (o.billId) {
+        if (!settledMap[o.billId]) {
+          const sObj = {
+            id: o.billId, billNo: o.billNo || "", table: o.table, guestName: o.guestName || "",
+            items: [], itemObjs: [], foodSub: 0, total: Number(o.finalCollected) || 0,
+            gstPct: o.gstPct || 0, gstAmt: o.gstAmt || 0, packAmt: o.packAmt || 0, extraAmt: o.extraAmt || 0,
+            payMode: o.payMode || "Cash", date: dObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
+            dayKey: dObj.toLocaleDateString("en-CA"), lastTime: o.time || "", lastCreatedAt: o.paidAt || o.createdAt, allPaid: true
+          };
+          settledMap[o.billId] = sObj;
+          sessions.push(sObj);
+        }
+        settledMap[o.billId].items.push(o.items);
+        settledMap[o.billId].itemObjs.push({ text: o.items, price: Number(o.total) || 0 });
+        settledMap[o.billId].foodSub += (Number(o.total) || 0);
+        if (!o.finalCollected) settledMap[o.billId].total += (Number(o.total) || 0);
+      } else {
+        const gKey = (o.guestPhone || o.guestName || "tbl-" + o.table).trim().toLowerCase() + "_t" + o.table + "_" + o.status;
+        const cur = openByGuest[gKey];
+        if (cur && (o.createdAt - cur.lastCreatedAt <= TWO_HOURS_MS)) {
+          cur.items.push(o.items); cur.itemObjs.push({ text: o.items, price: Number(o.total) || 0 });
+          cur.foodSub += (Number(o.total) || 0); cur.total += (Number(o.total) || 0);
+          cur.lastTime = o.time || cur.lastTime; cur.lastCreatedAt = o.createdAt;
+        } else {
+          const sObj = {
+            id: "open_" + o.createdAt, billNo: "", table: o.table, guestName: o.guestName || "",
+            items: [o.items], itemObjs: [{ text: o.items, price: Number(o.total) || 0 }],
+            foodSub: Number(o.total) || 0, total: Number(o.total) || 0,
+            payMode: "Cash", date: dObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
+            dayKey: dObj.toLocaleDateString("en-CA"), lastTime: o.time || "", lastCreatedAt: o.createdAt, allPaid: (o.status === "Paid")
+          };
+          sessions.push(sObj); openByGuest[gKey] = sObj;
+        }
+      }
+    });
+
+    sessions.reverse();
+    window._historyBillsMap = {};
+    sessions.forEach(s => { window._historyBillsMap[s.id] = s; });
+
+    let totalRev = 0, onlineRev = 0, cashRev = 0;
+    sessions.forEach(s => {
+      totalRev += s.total;
+      if (s.allPaid) {
+        if (s.payMode === "Online") onlineRev += s.total;
+        else cashRev += s.total;
+      }
+    });
+
+    document.getElementById("hist-count").innerText = sessions.length;
+    document.getElementById("hist-revenue").innerText = "₹" + totalRev;
+    document.getElementById("hist-online").innerText = "₹" + onlineRev;
+    document.getElementById("hist-cash").innerText = "₹" + cashRev;
+
+    const listBox = document.getElementById("history-list");
+    if (sessions.length === 0) { listBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No orders recorded in this period yet.</div>`; return; }
+    if (period === "today" || period === "yesterday") { listBox.innerHTML = sessions.map(s => renderSessionCardHTML(s, false)).join(""); return; }
+
+    if (period === "week") {
+      const dayGroups = {};
+      sessions.forEach(s => {
+        if (!dayGroups[s.dayKey]) dayGroups[s.dayKey] = { label: new Date(s.lastCreatedAt).toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" }), list: [], rev: 0 };
+        dayGroups[s.dayKey].list.push(s); dayGroups[s.dayKey].rev += s.total;
+      });
+      listBox.innerHTML = Object.keys(dayGroups).map((dk, idx) => {
+        const g = dayGroups[dk], boxId = "wk-day-" + idx;
+        return `<div class="card" style="border-left:4px solid var(--gold); cursor:pointer;" onclick="toggleHistGroup('${boxId}')"><div style="display:flex; justify-content:space-between; align-items:center;"><div><b style="color:var(--navy); font-size:0.98rem;">📅 ${g.label}</b><div style="font-size:0.78rem; color:var(--text-muted);">${g.list.length} Bills • Tap to view details ▼</div></div><span style="font-weight:800; font-size:1.05rem; color:#9A742C;">₹${g.rev}</span></div></div><div id="${boxId}" style="display:none; padding-left:10px; margin-bottom:12px;">${g.list.map(s => renderSessionCardHTML(s, false)).join("")}</div>`;
+      }).join("");
+      return;
+    }
+
+    if (period === "month") {
+      const weekBuckets = [
+        { label: "Week 1 (Last 7 Days)", min: todayStartMs - 6 * 86400000, max: now + 60000, list: [], rev: 0 },
+        { label: "Week 2 (8–14 Days Ago)", min: todayStartMs - 13 * 86400000, max: todayStartMs - 6 * 86400000 - 1, list: [], rev: 0 },
+        { label: "Week 3 (15–21 Days Ago)", min: todayStartMs - 20 * 86400000, max: todayStartMs - 13 * 86400000 - 1, list: [], rev: 0 },
+        { label: "Week 4 (22–30 Days Ago)", min: todayStartMs - 29 * 86400000, max: todayStartMs - 20 * 86400000 - 1, list: [], rev: 0 }
+      ];
+      sessions.forEach(s => { const b = weekBuckets.find(w => s.lastCreatedAt >= w.min && s.lastCreatedAt <= w.max); if (b) { b.list.push(s); b.rev += s.total; } });
+      listBox.innerHTML = weekBuckets.filter(w => w.list.length > 0).map((w, idx) => {
+        const boxId = "mo-wk-" + idx;
+        return `<div class="card" style="border-left:4px solid var(--navy); cursor:pointer;" onclick="toggleHistGroup('${boxId}')"><div style="display:flex; justify-content:space-between; align-items:center;"><div><b style="color:var(--navy); font-size:0.98rem;">📊 ${w.label}</b><div style="font-size:0.78rem; color:var(--text-muted);">${w.list.length} Bills • Tap to view bills ▼</div></div><span style="font-weight:800; font-size:1.05rem; color:#9A742C;">₹${w.rev}</span></div></div><div id="${boxId}" style="display:none; padding-left:10px; margin-bottom:12px;">${w.list.map(s => renderSessionCardHTML(s, true)).join("")}</div>`;
+      }).join("");
+    }
+  }
+    async function loadCategories() {
     try {
       const res = await fetch(`${DB_URL}/categories.json`);
       const data = await res.json();
-      if (!data) {
-        categoriesList = [...DEFAULT_CATS];
-        await fetch(`${DB_URL}/categories.json`, { method: "PUT", body: JSON.stringify(categoriesList) });
-      } else {
-        categoriesList = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
-      }
+      categoriesList = data ? (Array.isArray(data) ? data.filter(Boolean) : Object.values(data)) : ["Indian Main Course"];
+      if (!categoriesList.includes(selectedNewCat)) selectedNewCat = categoriesList[0] || "";
       renderCategoryUI();
     } catch (e) {}
   }
 
+  function selectNewDishCat(catName) { selectedNewCat = catName; renderCategoryUI(); }
+  function setAdminFilter(filterVal) { selectedAdminFilter = filterVal; renderCategoryUI(); renderAdminMenuList(); }
+
+  function toggleNewDishBest() {
+    newDishIsBest = !newDishIsBest;
+    const btn = document.getElementById("new-best-btn");
+    btn.className = "best-toggle-btn " + (newDishIsBest ? "on" : "");
+    btn.innerText = newDishIsBest ? "★ Bestseller: ON" : "☆ Mark as Bestseller: OFF";
+  }
+
   function renderCategoryUI() {
-    const chips = document.getElementById("cat-chips-box");
-    const select = document.getElementById("add-cat");
-    chips.innerHTML = categoriesList.map((c, idx) =>
-      `<span class="cat-chip">${c} <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span></span>`
-    ).join("");
-    select.innerHTML = categoriesList.map(c => `<option value="${c}">${c}</option>`).join("");
+    const chips = document.getElementById("cat-chips-box"), pillsBox = document.getElementById("add-cat-pills"), filterBar = document.getElementById("admin-cat-filter-bar");
+    if (chips) chips.innerHTML = categoriesList.map((c, idx) => `<span class="cat-chip">${c} <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span></span>`).join("");
+    if (pillsBox) pillsBox.innerHTML = categoriesList.map(c => `<button type="button" class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" onclick="selectNewDishCat(this.innerText)">${c}</button>`).join("");
+    if (filterBar) {
+      const totalCount = Object.keys(menuData).length, bestCount = Object.values(menuData).filter(d => d && d.isBestseller).length;
+      let html = `<button type="button" class="filter-pill ${selectedAdminFilter === 'ALL' ? 'active' : ''}" onclick="setAdminFilter('ALL')">All (${totalCount})</button>`;
+      html += `<button type="button" class="filter-pill ${selectedAdminFilter === 'BEST' ? 'active' : ''}" onclick="setAdminFilter('BEST')">★ Bestsellers (${bestCount})</button>`;
+      html += categoriesList.map(c => {
+        const count = Object.values(menuData).filter(d => d && d.cat === c).length, safe = c.replace(/'/g, "\\'");
+        return `<button type="button" class="filter-pill ${selectedAdminFilter === c ? 'active' : ''}" onclick="setAdminFilter('${safe}')">${c} (${count})</button>`;
+      }).join("");
+      filterBar.innerHTML = html;
+    }
   }
 
   async function addCategory() {
-    const inp = document.getElementById("new-cat-name");
-    const val = inp.value.trim();
+    const inp = document.getElementById("new-cat-name"), val = inp.value.trim();
     if (!val) return alert("Enter category name!");
     if (categoriesList.some(c => c.toLowerCase() === val.toLowerCase())) return alert("Category already exists!");
     categoriesList.push(val);
     await fetch(`${DB_URL}/categories.json`, { method: "PUT", body: JSON.stringify(categoriesList) });
-    inp.value = "";
-    renderCategoryUI();
-    alert("Category added!");
+    inp.value = ""; selectedNewCat = val; renderCategoryUI(); alert("Category added!");
   }
 
   async function deleteCategory(idx) {
@@ -540,8 +1019,7 @@
         im.onload = () => {
           const c = document.createElement("canvas");
           let w = im.width, h = im.height, max = 320;
-          if (w > h && w > max) { h *= max / w; w = max; }
-          else if (h > max) { w *= max / h; h = max; }
+          if (w > h && w > max) { h *= max / w; w = max; } else if (h > max) { w *= max / h; h = max; }
           c.width = w; c.height = h;
           c.getContext("2d").drawImage(im, 0, 0, w, h);
           res(c.toDataURL("image/jpeg", 0.72));
@@ -555,455 +1033,106 @@
   async function pickNewPhoto(inp) {
     if (!inp.files[0]) return;
     window.pickedImg = await compressImg(inp.files[0]);
-    const p = document.getElementById("add-preview");
-    p.src = window.pickedImg;
-    p.style.display = "block";
+    const p = document.getElementById("add-preview"); p.src = window.pickedImg; p.style.display = "block";
   }
 
   async function changePhoto(id, inp) {
     if (!inp.files[0]) return;
     const img = await compressImg(inp.files[0]);
     await fetch(`${DB_URL}/menu/${id}.json`, { method: "PATCH", body: JSON.stringify({ img }) });
-    loadMenu();
-    alert("Photo updated!");
-  }
-  async function loadOrders() {
-    try {
-      const res = await fetch(`${DB_URL}/orders.json`);
-      const data = (await res.json()) || {};
-      allOrdersCache = data;
-      const now = Date.now();
-
-      const recentKeys = Object.keys(data).reverse().filter(k => {
-        const ts = data[k] && data[k].createdAt;
-        return ts && (now - ts <= TWO_HOURS_MS);
-      });
-
-      const newFoodKeys = recentKeys.filter(k => data[k].type !== "BILL_REQUEST" && data[k].status === "Pending");
-
-      const tableMap = {};
-      recentKeys.slice().reverse().forEach(k => {
-        const o = data[k];
-        if (!o || o.status === "Paid") return;
-
-        const isServedFood = (o.type !== "BILL_REQUEST" && o.status === "Done");
-        const isBillReq = (o.type === "BILL_REQUEST" && (o.status === "Pending" || o.status === "BillSent"));
-
-        if (!isServedFood && !isBillReq) return;
-
-        const tbl = String(o.table);
-        if (!tableMap[tbl]) {
-          tableMap[tbl] = {
-            table: tbl,
-            guestName: o.guestName || "",
-            guestPhone: o.guestPhone || "",
-            itemsList: [],
-            foodTotal: 0,
-            billKey: null,
-            billStatus: null,
-            lastTime: o.time || ""
-          };
-        }
-        if (o.guestName) tableMap[tbl].guestName = o.guestName;
-        if (o.guestPhone) tableMap[tbl].guestPhone = o.guestPhone;
-        tableMap[tbl].lastTime = o.time || "";
-
-        if (isServedFood) {
-          tableMap[tbl].itemsList.push(o.items);
-          tableMap[tbl].foodTotal += (Number(o.total) || 0);
-        }
-        if (isBillReq) {
-          tableMap[tbl].billKey = k;
-          tableMap[tbl].billStatus = o.status;
-        }
-      });
-
-      const pendingTables = Object.values(tableMap);
-      const activeBillRequests = pendingTables.filter(t => t.billKey && t.billStatus === "Pending");
-
-      let hasBrandNewOrder = false;
-      let hasBrandNewBillReq = false;
-
-      newFoodKeys.forEach(k => {
-        if (!seenOrderKeys.has(k)) {
-          seenOrderKeys.add(k);
-          if (initialSyncDone) hasBrandNewOrder = true;
-        }
-      });
-
-      activeBillRequests.forEach(t => {
-        if (!seenBillKeys.has(t.billKey)) {
-          seenBillKeys.add(t.billKey);
-          if (initialSyncDone) hasBrandNewBillReq = true;
-        }
-      });
-
-      initialSyncDone = true;
-
-      if (hasBrandNewBillReq) {
-        playSaGaPaSa(true);
-      } else if (hasBrandNewOrder) {
-        playSaGaPaSa(false);
-      }
-
-      document.getElementById("badge-new").innerText = newFoodKeys.length;
-      const payBadge = document.getElementById("badge-pay");
-      payBadge.innerText = pendingTables.length;
-      payBadge.classList.toggle("badge-alert", activeBillRequests.length > 0);
-
-      const banner = document.getElementById("global-bill-banner");
-      if (activeBillRequests.length > 0) {
-        const tblNames = activeBillRequests.map(t => "Table #" + t.table).join(", ");
-        banner.style.display = "block";
-        banner.innerHTML = `🔔 ${tblNames} Requested Final Bill! &nbsp;<u>Tap to View & Settle →</u>`;
-      } else {
-        banner.style.display = "none";
-      }
-
-      const ordersBox = document.getElementById("orders-container");
-      if (newFoodKeys.length === 0) {
-        ordersBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No new kitchen orders right now.</div>`;
-      } else {
-        ordersBox.innerHTML = newFoodKeys.map(k => {
-          const o = data[k];
-          const guestInfo = o.guestName ? ` • ${o.guestName}` : "";
-          const phoneInfo = o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${o.guestPhone}</div>` : "";
-          return `
-            <div class="card" style="border-left: 5px solid var(--navy);">
-              <div class="order-header">
-                <span class="table-tag">Table #${o.table}${guestInfo}</span>
-                <span class="order-meta">₹${o.total} • ${o.time}</span>
-              </div>
-              ${phoneInfo}
-              <div class="order-body">${o.items}</div>
-              <button type="button" class="btn-gold" onclick="markOrderServed('${k}')">✓ Mark as Served</button>
-            </div>`;
-        }).join("");
-      }
-
-      const payBox = document.getElementById("pending-pay-container");
-      if (pendingTables.length === 0) {
-        payBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No tables with pending payment.</div>`;
-      } else {
-        pendingTables.sort((a, b) => (b.billKey ? 1 : 0) - (a.billKey ? 1 : 0));
-
-        payBox.innerHTML = pendingTables.map(t => {
-          const hasBillReq = Boolean(t.billKey);
-          const isBillSent = t.billStatus === "BillSent";
-          const guestInfo = t.guestName ? ` • ${t.guestName}` : "";
-          const phoneInfo = t.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${t.guestPhone}</div>` : "";
-          const itemsDisplay = t.itemsList.length > 0 ? t.itemsList.join("<br>• ") : "Items served";
-
-          let actionButtons = "";
-          if (hasBillReq && !isBillSent) {
-            actionButtons = `
-              <button type="button" class="btn-royal" style="margin-bottom:8px;" onclick="notifyGuestBillReady('${t.billKey}')">✓ Bill Ready (Notify Guest to Pay)</button>
-              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Payment Received (Close Table #${t.table})</button>
-            `;
-          } else if (isBillSent) {
-            actionButtons = `
-              <div style="font-size:0.8rem; color:#15803d; font-weight:700; margin-bottom:8px; text-align:center;">💳 Guest notified to pay via Cash/UPI</div>
-              <button type="button" class="btn-gold" onclick="settleTable('${t.table}')">✓ Payment Received (Close Table #${t.table})</button>
-            `;
-          } else {
-            actionButtons = `
-              <div style="font-size:0.82rem; color:#9A742C; font-weight:700; text-align:center; padding:8px; background:rgba(200,162,83,0.14); border:1px dashed var(--gold); border-radius:10px;">
-                ⏳ Dining in Progress — Waiting for Guest Bill Request
-              </div>
-            `;
-          }
-
-          return `
-            <div class="${hasBillReq ? 'bill-golden-card' : 'card'}">
-              <div class="order-header">
-                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#0B192C;' : ''}">
-                  ${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${t.table}${guestInfo}
-                </span>
-                <span class="order-meta">Food: ₹${t.foodTotal} • ${t.lastTime}</span>
-              </div>
-              ${phoneInfo}
-              <div class="order-body">• ${itemsDisplay}</div>
-              ${actionButtons}
-            </div>`;
-        }).join("");
-      }
-
-      if (document.getElementById("sec-history").style.display === "block") {
-        renderHistory(currentHistoryPeriod);
-      }
-    } catch (e) {}
-  }
-
-  async function markOrderServed(key) {
-    await fetch(`${DB_URL}/orders/${key}.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: "Done" })
-    });
-    loadOrders();
-  }
-
-  async function notifyGuestBillReady(billKey) {
-    await fetch(`${DB_URL}/orders/${billKey}.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ status: "BillSent" })
-    });
-    loadOrders();
-  }
-
-  async function settleTable(tableNum) {
-    if (!confirm(`Confirm payment received for Table #${tableNum} and close table?`)) return;
-
-    const res = await fetch(`${DB_URL}/orders.json`);
-    const data = (await res.json()) || {};
-    const updates = {};
-    Object.keys(data).forEach(k => {
-      if (data[k] && String(data[k].table) === String(tableNum) && data[k].status !== "Paid") {
-        updates[`${k}/status`] = "Paid";
-      }
-    });
-    await fetch(`${DB_URL}/orders.json`, {
-      method: "PATCH",
-      body: JSON.stringify(updates)
-    });
-    loadOrders();
-  }
-
-  function renderHistory(period) {
-    currentHistoryPeriod = period;
-    ["today", "week", "month"].forEach(p => {
-      document.getElementById("hp-" + p).classList.toggle("active", p === period);
-    });
-
-    const now = Date.now();
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    const cutoff = period === "today"
-      ? startOfToday.getTime()
-      : (period === "week" ? now - 7 * 24 * 60 * 60 * 1000 : now - 30 * 24 * 60 * 60 * 1000);
-
-    const foodOrders = Object.keys(allOrdersCache)
-      .map(k => allOrdersCache[k])
-      .filter(o => o && o.type !== "BILL_REQUEST" && o.createdAt && o.createdAt >= cutoff)
-      .sort((a, b) => a.createdAt - b.createdAt);
-
-    const sessions = [];
-    const activeByGuest = {};
-
-    foodOrders.forEach(o => {
-      const guestKey = (o.guestPhone || o.guestName || "tbl-" + o.table).trim().toLowerCase() + "_t" + o.table;
-      const isPaidOrder = (o.status === "Paid");
-      const current = activeByGuest[guestKey];
-
-      const canMerge = current &&
-        (o.createdAt - current.lastCreatedAt <= TWO_HOURS_MS) &&
-        (current.allPaid === isPaidOrder);
-
-      if (canMerge) {
-        current.items.push(o.items);
-        current.total += (Number(o.total) || 0);
-        current.lastTime = o.time || current.lastTime;
-        current.lastCreatedAt = o.createdAt;
-        if (o.status === "Pending") current.anyPending = true;
-      } else {
-        const sessionObj = {
-          table: o.table,
-          guestName: o.guestName || "",
-          items: [o.items],
-          total: Number(o.total) || 0,
-          date: o.date || "",
-          lastTime: o.time || "",
-          lastCreatedAt: o.createdAt,
-          allPaid: isPaidOrder,
-          anyPending: o.status === "Pending"
-        };
-        sessions.push(sessionObj);
-        activeByGuest[guestKey] = sessionObj;
-      }
-    });
-
-    sessions.reverse();
-
-    const totalRev = sessions.reduce((sum, s) => sum + s.total, 0);
-    document.getElementById("hist-count").innerText = sessions.length;
-    document.getElementById("hist-revenue").innerText = "₹" + totalRev;
-
-    const listBox = document.getElementById("history-list");
-    if (sessions.length === 0) {
-      listBox.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No orders recorded in this period yet.</div>`;
-      return;
-    }
-
-    listBox.innerHTML = sessions.map(s => {
-      const dateLabel = s.date ? `${s.date} • ` : "";
-      const badgeColor = s.allPaid ? "#15803d" : (!s.anyPending ? "#9A742C" : "#1d4ed8");
-      const statusText = s.allPaid ? "Paid" : (!s.anyPending ? "Served" : "Preparing");
-      return `
-        <div class="card" style="padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <b style="color:var(--navy);">Table #${s.table} ${s.guestName ? `• ${s.guestName}` : ''}</b>
-            <span style="font-weight:700; color:#9A742C;">₹${s.total}</span>
-          </div>
-          <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px; line-height:1.45;">• ${s.items.join("<br>• ")}</div>
-          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
-            <span>${dateLabel}${s.lastTime}</span>
-            <span style="color:${badgeColor}; font-weight:700;">● ${statusText}</span>
-          </div>
-        </div>`;
-    }).join("");
+    loadMenu(); alert("Photo updated!");
   }
 
   async function loadMenu() {
     try {
       const res = await fetch(`${DB_URL}/menu.json`);
       menuData = (await res.json()) || {};
-      const list = document.getElementById("menu-admin-list");
-      const keys = Object.keys(menuData);
-      if (keys.length === 0) {
-        list.innerHTML = `<div class="card">No dishes found. Add your first dish above!</div>`;
-        return;
-      }
-      list.innerHTML = keys.map(id => {
+      const patchUpdates = {};
+      Object.keys(menuData).forEach(id => {
         const d = menuData[id];
-        const inStock = d.inStock !== false;
-        return `
-          <div class="card">
-            <div class="dish-edit-row">
-              <img class="dish-thumb" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" />
-              <div style="flex:1;">
-                <div style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:700; color:var(--navy);">
-                  ${d.name} <span style="font-size:0.78rem; font-weight:500; color:var(--text-muted);">(${d.cat})</span>
-                </div>
-                <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
-                  <input type="number" id="p-${id}" value="${d.price}" style="margin:0; padding:6px; width:75px;" />
-                  <button type="button" onclick="saveDish('${id}')" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:6px 10px; border-radius:8px; font-weight:700;">Save ₹</button>
-                  <label style="background:#fff; border:1px solid var(--gold); padding:6px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">📷 Photo
-                    <input type="file" accept="image/*" style="display:none;" onchange="changePhoto('${id}', this)" />
-                  </label>
-                </div>
-              </div>
-            </div>
-            <div class="stock-bar">
-              <span style="font-size:0.84rem; font-weight:700; color:${inStock ? '#15803d' : '#b91c1c'};">
-                ${inStock ? '● Available' : '● Out of Stock'}
-              </span>
-              <div>
-                <button type="button" onclick="toggleStock('${id}', ${!inStock})" style="background:${inStock ? '#fee2e2' : '#dcfce7'}; color:${inStock ? '#b91c1c' : '#15803d'}; border:none; padding:6px 12px; border-radius:99px; font-weight:700; margin-right:6px;">
-                  ${inStock ? 'Mark Out of Stock' : 'Mark In Stock'}
-                </button>
-                <button type="button" onclick="removeDish('${id}')" style="background:#eee; border:none; padding:6px 10px; border-radius:8px; font-size:0.8rem;">Delete</button>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
+        if (!d || (d.img && d.img.startsWith("data:image"))) return;
+        const cleanImg = VERIFIED_CAT_PHOTOS[d.cat] || DEFAULT_IMG;
+        if (d.img !== cleanImg) { d.img = cleanImg; patchUpdates[`${id}/img`] = cleanImg; }
+      });
+      if (Object.keys(patchUpdates).length > 0) fetch(`${DB_URL}/menu.json`, { method: "PATCH", body: JSON.stringify(patchUpdates) }).catch(() => {});
+      renderCategoryUI(); renderAdminMenuList();
     } catch (e) {}
   }
 
-  async function addNewDish() {
-    const name = document.getElementById("add-name").value.trim();
-    const desc = document.getElementById("add-desc").value.trim();
-    const cat = document.getElementById("add-cat").value;
-    const price = Number(document.getElementById("add-price").value);
-    const img = window.pickedImg || DEFAULT_IMG;
-    if (!name || !price) return alert("Please enter dish name and price!");
-
-    await fetch(`${DB_URL}/menu.json`, {
-      method: "POST",
-      body: JSON.stringify({ name, desc, cat, price, img, inStock: true })
+  function renderAdminMenuList() {
+    const list = document.getElementById("menu-admin-list"), q = (document.getElementById("admin-menu-search")?.value || "").trim().toLowerCase();
+    const keys = Object.keys(menuData).filter(id => {
+      const d = menuData[id];
+      if (!d) return false;
+      if (selectedAdminFilter === "BEST" && !d.isBestseller) return false;
+      if (selectedAdminFilter !== "ALL" && selectedAdminFilter !== "BEST" && d.cat !== selectedAdminFilter) return false;
+      return !q || (d.name || "").toLowerCase().includes(q) || (d.cat || "").toLowerCase().includes(q);
     });
-    document.getElementById("add-name").value = "";
-    document.getElementById("add-desc").value = "";
-    document.getElementById("add-price").value = "";
-    document.getElementById("add-file").value = "";
-    document.getElementById("add-preview").style.display = "none";
-    window.pickedImg = "";
-    loadMenu();
-    alert("Dish added to live menu!");
+    if (keys.length === 0) { list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No dishes found in this filter.</div>`; return; }
+    list.innerHTML = keys.map(id => {
+      const d = menuData[id], inStock = d.inStock !== false, isBest = Boolean(d.isBestseller);
+      return `<div class="card"><div class="dish-edit-row"><img class="dish-thumb" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" /><div style="flex:1;"><div style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:700; color:var(--navy);">${d.name} ${isBest ? '<span class="bestseller-badge">★ Bestseller</span>' : ''}<div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:0.75rem; font-weight:600; color:var(--text-muted);">${d.cat}</div></div><div style="display:flex; gap:6px; margin-top:6px; align-items:center;"><input type="number" id="p-${id}" value="${d.price}" style="margin:0; padding:6px; width:75px;" /><button type="button" onclick="saveDish('${id}')" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:6px 10px; border-radius:8px; font-weight:700;">Save ₹</button><label style="background:#fff; border:1px solid var(--gold); padding:6px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">📷 Photo<input type="file" accept="image/*" style="display:none;" onchange="changePhoto('${id}', this)" /></label></div></div></div><div class="stock-bar"><button type="button" onclick="toggleBestseller('${id}', ${!isBest})" style="background:${isBest ? '#FEF3C7' : '#F3F4F6'}; color:${isBest ? '#92400E' : '#4B5563'}; border:1px solid ${isBest ? '#F59E0B' : '#D1D5DB'}; padding:5px 10px; border-radius:99px; font-size:0.75rem; font-weight:700; cursor:pointer;">${isBest ? '★ Bestseller' : '☆ Make Bestseller'}</button><div><button type="button" onclick="toggleStock('${id}', ${!inStock})" style="background:${inStock ? '#DCFCE7' : '#FEE2E2'}; color:${inStock ? '#15803D' : '#B91C1C'}; border:none; padding:5px 11px; border-radius:99px; font-size:0.75rem; font-weight:700; margin-right:5px;">${inStock ? '● In Stock' : '● Out of Stock'}</button><button type="button" onclick="removeDish('${id}')" style="background:#eee; border:none; padding:5px 9px; border-radius:8px; font-size:0.75rem;">Delete</button></div></div></div>`;
+    }).join("");
+  }
+
+  async function toggleBestseller(id, newVal) {
+    await fetch(`${DB_URL}/menu/${id}.json`, { method: "PATCH", body: JSON.stringify({ isBestseller: newVal }) });
+    if (menuData[id]) menuData[id].isBestseller = newVal;
+    renderCategoryUI(); renderAdminMenuList();
+  }
+
+  async function addNewDish() {
+    const name = document.getElementById("add-name").value.trim(), desc = document.getElementById("add-desc").value.trim();
+    const cat = selectedNewCat || categoriesList[0] || "Indian Main Course", price = Number(document.getElementById("add-price").value), img = window.pickedImg;
+    if (!name || !desc || !price || price <= 0 || !img) return alert("⚠️ All 4 fields (Dish Name, Description, Price, and Dish Photo) are compulsory!");
+    await fetch(`${DB_URL}/menu.json`, { method: "POST", body: JSON.stringify({ name, desc, cat, price, img, isVeg: true, isBestseller: newDishIsBest, inStock: true }) });
+    document.getElementById("add-name").value = ""; document.getElementById("add-desc").value = ""; document.getElementById("add-price").value = ""; document.getElementById("add-file").value = "";
+    document.getElementById("add-preview").style.display = "none"; window.pickedImg = ""; newDishIsBest = false;
+    const btn = document.getElementById("new-best-btn"); btn.className = "best-toggle-btn"; btn.innerText = "☆ Mark as Bestseller: OFF";
+    loadMenu(); alert("✅ Dish added to live menu!");
   }
 
   async function saveDish(id) {
     const price = Number(document.getElementById("p-" + id).value);
-    await fetch(`${DB_URL}/menu/${id}.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ price })
-    });
-    loadMenu();
-    alert("Price updated!");
+    await fetch(`${DB_URL}/menu/${id}.json`, { method: "PATCH", body: JSON.stringify({ price }) });
+    if (menuData[id]) menuData[id].price = price;
+    renderAdminMenuList(); alert("Price updated!");
   }
 
   async function toggleStock(id, newStatus) {
-    await fetch(`${DB_URL}/menu/${id}.json`, {
-      method: "PATCH",
-      body: JSON.stringify({ inStock: newStatus })
-    });
-    loadMenu();
+    await fetch(`${DB_URL}/menu/${id}.json`, { method: "PATCH", body: JSON.stringify({ inStock: newStatus }) });
+    if (menuData[id]) menuData[id].inStock = newStatus;
+    renderAdminMenuList();
   }
 
   async function removeDish(id) {
     if (!confirm("Delete this dish permanently?")) return;
     await fetch(`${DB_URL}/menu/${id}.json`, { method: "DELETE" });
-    loadMenu();
+    delete menuData[id]; renderCategoryUI(); renderAdminMenuList();
   }
 
   async function loadGoogleLink() {
-    try {
-      const res = await fetch(`${DB_URL}/settings/googleReviewUrl.json`);
-      const url = await res.json();
-      if (url) document.getElementById("google-link-input").value = url;
-    } catch (e) {}
+    try { const res = await fetch(`${DB_URL}/settings/googleReviewUrl.json`); const url = await res.json(); if (url) document.getElementById("google-link-input").value = url; } catch (e) {}
   }
-
   async function saveGoogleLink() {
     const url = document.getElementById("google-link-input").value.trim();
-    await fetch(`${DB_URL}/settings/googleReviewUrl.json`, {
-      method: "PUT",
-      body: JSON.stringify(url)
-    });
+    await fetch(`${DB_URL}/settings/googleReviewUrl.json`, { method: "PUT", body: JSON.stringify(url) });
     alert("Google Review link saved!");
   }
-
   async function loadFeedbacks() {
     try {
-      const res = await fetch(`${DB_URL}/feedbacks.json`);
-      const data = await res.json();
-      const box = document.getElementById("feedback-list");
-      if (!data) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No complaints or private notes yet.</div>`;
-        return;
-      }
-      box.innerHTML = Object.keys(data).reverse().map(k => {
-        const f = data[k];
-        return `
-          <div class="card" style="border-left:4px solid #b91c1c;">
-            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.85rem; margin-bottom:4px;">
-              <span>Table #${f.table} • ${f.rating}★ Rating</span>
-              <span style="color:var(--text-muted);">${f.time}</span>
-            </div>
-            <div style="font-size:0.9rem;">"${f.note}"</div>
-          </div>`;
-      }).join("");
+      const res = await fetch(`${DB_URL}/feedbacks.json`), data = await res.json(), box = document.getElementById("feedback-list");
+      if (!data) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No complaints or private notes yet.</div>`; return; }
+      box.innerHTML = Object.keys(data).reverse().map(k => { const f = data[k]; return `<div class="card" style="border-left:4px solid #b91c1c;"><div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.85rem; margin-bottom:4px;"><span>Table #${f.table} • ${f.rating}★ Rating</span><span style="color:var(--text-muted);">${f.time}</span></div><div style="font-size:0.9rem;">"${f.note}"</div></div>`; }).join("");
     } catch (e) {}
   }
-
   async function loadCustomers() {
     try {
-      const res = await fetch(`${DB_URL}/customers.json`);
-      const data = await res.json();
-      const box = document.getElementById("customers-list");
-      if (!data) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No customer numbers saved yet.</div>`;
-        return;
-      }
-      box.innerHTML = Object.keys(data).reverse().map(k => {
-        const c = data[k];
-        return `
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <b>👤 ${c.name || 'Guest'} — 📱 ${c.phone}</b>
-            <span style="font-size:0.8rem; color:var(--text-muted);">${c.date || ''}</span>
-          </div>`;
-      }).join("");
+      const res = await fetch(`${DB_URL}/customers.json`), data = await res.json(), box = document.getElementById("customers-list");
+      if (!data) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No customer numbers saved yet.</div>`; return; }
+      box.innerHTML = Object.keys(data).reverse().map(k => { const c = data[k]; return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><b>👤 ${c.name || 'Guest'} — 📱 ${c.phone}</b><span style="font-size:0.8rem; color:var(--text-muted);">${c.date || ''}</span></div>`; }).join("");
     } catch (e) {}
   }
 </script>
 </body>
 </html>
-  
