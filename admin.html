@@ -243,15 +243,14 @@
         <button type="button" class="btn-royal" onclick="showThermalPreview()">🧾 Generate Bill Preview →</button>
       </div>
 
-      <!-- Step 2: Recheck & Print Thermal Slip -->
+      <!-- Step 2: Recheck & Print Thermal Slip Only -->
       <div id="bm-step-preview" style="display:none;">
-        <div style="font-size:0.76rem; color:var(--text-muted); text-align:center; margin-bottom:8px;">Recheck bill slip below before printing & closing table:</div>
+        <div style="font-size:0.76rem; color:var(--text-muted); text-align:center; margin-bottom:8px;">Bill generated! Print slip to send to guest table:</div>
         <div id="print-receipt-zone" class="thermal-slip"></div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <button type="button" id="bm-back-btn" onclick="backToBillEdit()" style="flex:1; padding:9px; border-radius:99px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:700; cursor:pointer;">← Edit</button>
-          <button type="button" onclick="window.print()" style="flex:2; padding:9px; border-radius:99px; border:1.5px solid var(--gold); background:var(--navy); color:var(--gold-light); font-weight:700; cursor:pointer;">🖨️ Print Bill</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="bm-back-btn" onclick="backToBillEdit()" style="flex:1; padding:10px; border-radius:99px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:700; cursor:pointer;">← Edit</button>
+          <button type="button" onclick="printAndCloseBillPopup()" style="flex:2; padding:10px; border-radius:99px; border:1.5px solid var(--gold); background:var(--navy); color:var(--gold-light); font-weight:700; cursor:pointer;">🖨️ Print Bill</button>
         </div>
-        <button type="button" id="bm-settle-btn" class="btn-gold" onclick="confirmSettleBill()">✓ Payment Received & Close Table</button>
       </div>
     </div>
   </div>
@@ -601,6 +600,8 @@
         if (isBillReq) {
           sessMap[sKey].billKey = k;
           sessMap[sKey].preferredPayMode = o.preferredPayMode || "Online";
+          sessMap[sKey].isBillPrinted = (o.status === "BillSent");
+          if (o.billDraft) sessMap[sKey].billDraft = o.billDraft;
         }
       });
 
@@ -665,9 +666,22 @@
           const modePrefBadge = hasBillReq
             ? `<div style="margin-bottom:8px; text-align:center;"><span class="${t.preferredPayMode === 'Cash' ? 'pay-tag-cash' : 'pay-tag-online'}" style="font-size:0.78rem; padding:4px 12px;">Guest Selected: ${t.preferredPayMode === 'Cash' ? '💵 CASH AT TABLE' : '💳 ONLINE (UPI / CARD)'}</span></div>`
             : "";
-          const actionArea = hasBillReq
-            ? `${modePrefBadge}<button type="button" class="btn-gold" onclick="openBillGenerator('${safeKey}')">🧾 Generate Bill & Close Table #${t.table}</button>`
-            : `<div style="font-size:0.82rem; color:#9A742C; font-weight:700; text-align:center; padding:8px; background:rgba(200,162,83,0.14); border:1px dashed var(--gold); border-radius:10px;">⏳ Dining in Progress — Waiting for Guest Bill Request</div>`;
+
+          let actionArea = `<div style="font-size:0.82rem; color:#9A742C; font-weight:700; text-align:center; padding:8px; background:rgba(200,162,83,0.14); border:1px dashed var(--gold); border-radius:10px;">⏳ Dining in Progress — Waiting for Guest Bill Request</div>`;
+
+          if (hasBillReq && t.isBillPrinted && t.billDraft) {
+            const d = t.billDraft;
+            actionArea = `
+              <div style="background:#FEF3C7; border:1.5px solid #F59E0B; color:#92400E; padding:8px 10px; border-radius:10px; font-size:0.8rem; font-weight:800; text-align:center; margin-bottom:8px;">
+                🧾 Bill #${d.billNo} Printed • Awaiting ₹${d.calc.grandTotal} (${d.payMode}) Payment
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" onclick="openBillGenerator('${safeKey}')" style="flex:1; background:#fff; color:var(--navy); border:1.5px solid var(--navy); padding:9px 10px; border-radius:99px; font-weight:700; font-size:0.82rem; cursor:pointer;">🖨️ Reprint / Edit</button>
+                <button type="button" id="settle-btn-${safeKey}" class="btn-gold" style="flex:2;" onclick="settlePrintedBill('${safeKey}')">✓ Payment Received & Close Table</button>
+              </div>`;
+          } else if (hasBillReq) {
+            actionArea = `${modePrefBadge}<button type="button" class="btn-gold" onclick="openBillGenerator('${safeKey}')">🧾 Generate & Print Bill for Table #${t.table}</button>`;
+          }
           return `
             <div class="${hasBillReq ? 'bill-golden-card' : 'card'}">
               <div class="order-header">
@@ -710,10 +724,20 @@
     document.getElementById("bm-guest-line").innerText = `Table #${sess.table} • Customer: ${sess.guestName}`;
     document.getElementById("bm-items-list").innerHTML = sess.itemsList.map(i => `<div class="t-row"><span>${i.text}</span><b>₹${i.price}</b></div>`).join("");
 
+    if (sess.billDraft) {
+      activeBillSession.billNo = sess.billDraft.billNo;
+      document.getElementById("bm-bill-no").innerText = "#" + activeBillSession.billNo;
+      document.getElementById("bm-gst-pct").value = sess.billDraft.calc.gstPct || 0;
+      document.getElementById("bm-pack-amt").value = sess.billDraft.calc.packAmt || 0;
+      document.getElementById("bm-extra-amt").value = sess.billDraft.calc.extraAmt || 0;
+      selectedPayMode = sess.billDraft.payMode || selectedPayMode;
+      document.getElementById("pm-online").classList.toggle("active", selectedPayMode === "Online");
+      document.getElementById("pm-cash").classList.toggle("active", selectedPayMode === "Cash");
+    }
+
     document.getElementById("bm-step-input").style.display = "block";
     document.getElementById("bm-step-preview").style.display = "none";
     document.getElementById("bm-back-btn").style.display = "block";
-    document.getElementById("bm-settle-btn").style.display = "block";
     recalcBillLive();
     document.getElementById("bill-gen-modal").style.display = "flex";
   }
@@ -762,7 +786,7 @@
       <div style="text-align:center; font-size:10px;">Thank You for Dining With Us!<br/>Visit Again 🙏</div>`;
   }
 
-  function showThermalPreview() {
+  async function showThermalPreview() {
     recalcBillLive();
     const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
     activeBillSession.payMode = selectedPayMode;
@@ -770,6 +794,31 @@
     document.getElementById("print-receipt-zone").innerHTML = buildThermalReceiptHTML(activeBillSession);
     document.getElementById("bm-step-input").style.display = "none";
     document.getElementById("bm-step-preview").style.display = "block";
+
+    if (activeBillSession.billKey) {
+      const draftData = {
+        billNo: activeBillSession.billNo,
+        payMode: activeBillSession.payMode,
+        calc: activeBillSession.calc
+      };
+      await fetch(`${DB_URL}/orders/${activeBillSession.billKey}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "BillSent", billDraft: draftData })
+      });
+      if (!activeBillSession.isBillPrinted) {
+        billConfig.nextBillNo = (Number(billConfig.nextBillNo) || 1001) + 1;
+        await fetch(`${DB_URL}/settings/billConfig/nextBillNo.json`, { method: "PUT", body: JSON.stringify(billConfig.nextBillNo) });
+      }
+      loadOrders();
+    }
+  }
+
+  function printAndCloseBillPopup() {
+    window.onafterprint = function() {
+      window.onafterprint = null;
+      closeBillGenModal();
+    };
+    window.print();
   }
 
   function backToBillEdit() {
@@ -777,23 +826,28 @@
     document.getElementById("bm-step-input").style.display = "block";
   }
 
-  function closeBillGenModal() { document.getElementById("bill-gen-modal").style.display = "none"; }
+  function closeBillGenModal() {
+    document.getElementById("bill-gen-modal").style.display = "none";
+  }
 
-  async function confirmSettleBill() {
-    if (!activeBillSession) return;
-    const btn = document.getElementById("bm-settle-btn");
-    btn.disabled = true; btn.innerText = "Closing Table...";
+  async function settlePrintedBill(sKey) {
+    const sess = pendingSessionsMap[sKey];
+    if (!sess || !sess.billDraft) return;
+    const btn = document.getElementById("settle-btn-" + sKey);
+    if (btn) { btn.disabled = true; btn.innerText = "Closing Table..."; }
+
     const now = Date.now();
-    const bId = activeBillSession.billNo + "_" + now;
-    const c = activeBillSession.calc;
+    const d = sess.billDraft;
+    const bId = d.billNo + "_" + now;
+    const c = d.calc;
 
     const updates = {};
-    activeBillSession.orderKeys.forEach(k => {
+    sess.orderKeys.forEach(k => {
       updates[`${k}/status`] = "Paid";
       updates[`${k}/billId`] = bId;
-      updates[`${k}/billNo`] = activeBillSession.billNo;
+      updates[`${k}/billNo`] = d.billNo;
       updates[`${k}/paidAt`] = now;
-      updates[`${k}/payMode`] = activeBillSession.payMode;
+      updates[`${k}/payMode`] = d.payMode;
       updates[`${k}/finalCollected`] = c.grandTotal;
       updates[`${k}/gstPct`] = c.gstPct;
       updates[`${k}/gstAmt`] = c.gstAmt;
@@ -802,11 +856,6 @@
     });
 
     await fetch(`${DB_URL}/orders.json`, { method: "PATCH", body: JSON.stringify(updates) });
-    billConfig.nextBillNo = (Number(billConfig.nextBillNo) || 1001) + 1;
-    await fetch(`${DB_URL}/settings/billConfig/nextBillNo.json`, { method: "PUT", body: JSON.stringify(billConfig.nextBillNo) });
-
-    btn.disabled = false; btn.innerText = "✓ Payment Received & Close Table";
-    closeBillGenModal();
     loadOrders();
   }
     function toggleHistGroup(id) {
@@ -827,7 +876,6 @@
     document.getElementById("bm-step-input").style.display = "none";
     document.getElementById("bm-step-preview").style.display = "block";
     document.getElementById("bm-back-btn").style.display = "none";
-    document.getElementById("bm-settle-btn").style.display = "none";
     document.getElementById("bill-gen-modal").style.display = "flex";
   }
 

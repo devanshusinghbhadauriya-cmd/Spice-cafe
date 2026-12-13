@@ -317,6 +317,7 @@
   let googleReviewUrl = "";
   let hadActiveSession = false;
   let lastClosedSessionSig = "";
+  let pendingOrderAfterTable = false;
 
   function initTable() {
     const params = new URLSearchParams(window.location.search);
@@ -346,7 +347,6 @@
     }
 
     document.getElementById("table-display").innerText = tableNumber ? ("🪑 Table #" + tableNumber) : "🪑 Select Table";
-    if (!tableNumber) setTimeout(() => openTableModal(), 300);
 
     try {
       const gn = localStorage.getItem("db_guest_name");
@@ -360,6 +360,7 @@
   function openTableModal() {
     document.getElementById("table-input").value = tableNumber || "";
     document.getElementById("table-modal").style.display = "flex";
+    setTimeout(() => document.getElementById("table-input").focus(), 120);
   }
 
   function saveTableNumber() {
@@ -372,7 +373,12 @@
     } catch (e) {}
     document.getElementById("table-display").innerText = "🪑 Table #" + tableNumber;
     closeModal("table-modal");
-    syncTableOrders();
+    if (pendingOrderAfterTable) {
+      pendingOrderAfterTable = false;
+      placeOrder();
+    } else {
+      syncTableOrders();
+    }
   }
 
   function closeModal(id) { document.getElementById(id).style.display = "none"; }
@@ -621,8 +627,9 @@
     const items = Object.values(cart);
     if (items.length === 0) return;
     if (!tableNumber) {
+      pendingOrderAfterTable = true;
       openTableModal();
-      return alert("⚠️ Please confirm your current Table Number first!");
+      return;
     }
 
     const guestName = document.getElementById("guest-name").value.trim();
@@ -703,13 +710,25 @@
 
       if (unpaidFood.length === 0 && !billReq) {
         tracker.innerHTML = "";
-        if (hadActiveSession) {
+        let lastHandledPaidAt = 0;
+        try {
+          lastHandledPaidAt = Number(localStorage.getItem("db_last_paid_at")) || 0;
+        } catch (e) {}
+        const latestPaid = paidOrders[paidOrders.length - 1];
+        const latestPaidAt = latestPaid ? (Number(latestPaid.paidAt || latestPaid.createdAt) || 0) : 0;
+        const hasNewSettlement = latestPaidAt > lastHandledPaidAt;
+
+        if (hadActiveSession || hasNewSettlement) {
           tableNumber = "";
           try {
+            if (latestPaidAt) localStorage.setItem("db_last_paid_at", String(latestPaidAt));
             localStorage.removeItem("db_active_table");
             localStorage.removeItem("db_table_ts");
           } catch (e) {}
           document.getElementById("table-display").innerText = "🪑 Select Table";
+          if (window.location.search) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
         }
         hadActiveSession = false;
         return;
