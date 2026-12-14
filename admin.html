@@ -379,8 +379,27 @@
     </div>
 
     <div class="container" id="sec-customers" style="display:none;">
-      <div class="section-title">Saved Guest WhatsApp Numbers</div>
-      <div id="customers-list">Loading numbers...</div>
+      <div class="section-title">Repeat Guests & Spend Analytics</div>
+      <div class="hist-pills">
+        <button type="button" class="hist-pill active" id="gp-week" onclick="renderGuestAnalytics('week')">This Week</button>
+        <button type="button" class="hist-pill" id="gp-month" onclick="renderGuestAnalytics('month')">This Month</button>
+        <button type="button" class="hist-pill" id="gp-all" onclick="renderGuestAnalytics('all')">All Saved</button>
+      </div>
+      <div class="summary-strip" id="guest-summary-strip">
+        <div>
+          <div style="font-size:0.68rem; color:#D8C7A1;">REPEAT GUESTS</div>
+          <div style="font-size:1.15rem; font-weight:800;" id="g-repeat-count">0</div>
+        </div>
+        <div style="border-left:1px solid rgba(200,162,83,0.4);">
+          <div style="font-size:0.68rem; color:#93C5FD;">REPEAT VISITS</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#93C5FD;" id="g-repeat-visits">0</div>
+        </div>
+        <div style="border-left:1px solid rgba(200,162,83,0.4);">
+          <div style="font-size:0.68rem; color:#86EFAC;">REPEAT SPEND</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#86EFAC;" id="g-repeat-spend">₹0</div>
+        </div>
+      </div>
+      <div id="customers-list">Loading guest insights...</div>
     </div>
   </div>
   <script>
@@ -1174,13 +1193,147 @@
       box.innerHTML = Object.keys(data).reverse().map(k => { const f = data[k]; return `<div class="card" style="border-left:4px solid #b91c1c;"><div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.85rem; margin-bottom:4px;"><span>Table #${f.table} • ${f.rating}★ Rating</span><span style="color:var(--text-muted);">${f.time}</span></div><div style="font-size:0.9rem;">"${f.note}"</div></div>`; }).join("");
     } catch (e) {}
   }
+  let savedCustomersCache = {};
+  let currentGuestPeriod = "week";
+
   async function loadCustomers() {
     try {
-      const res = await fetch(`${DB_URL}/customers.json`), data = await res.json(), box = document.getElementById("customers-list");
-      if (!data) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No customer numbers saved yet.</div>`; return; }
-      box.innerHTML = Object.keys(data).reverse().map(k => { const c = data[k]; return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><b>👤 ${c.name || 'Guest'} — 📱 ${c.phone}</b><span style="font-size:0.8rem; color:var(--text-muted);">${c.date || ''}</span></div>`; }).join("");
+      const res = await fetch(`${DB_URL}/customers.json`);
+      savedCustomersCache = (await res.json()) || {};
+      if (!allOrdersCache || Object.keys(allOrdersCache).length === 0) {
+        const ordRes = await fetch(`${DB_URL}/orders.json`);
+        allOrdersCache = (await ordRes.json()) || {};
+      }
+      renderGuestAnalytics(currentGuestPeriod);
     } catch (e) {}
   }
+
+  function renderGuestAnalytics(period) {
+    currentGuestPeriod = period;
+    ["week", "month", "all"].forEach(p => {
+      const el = document.getElementById("gp-" + p);
+      if (el) el.classList.toggle("active", p === period);
+    });
+
+    const box = document.getElementById("customers-list");
+    const strip = document.getElementById("guest-summary-strip");
+
+    if (period === "all") {
+      if (strip) strip.style.display = "none";
+      const keys = Object.keys(savedCustomersCache).reverse();
+      if (keys.length === 0) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No customer numbers saved yet.</div>`;
+        return;
+      }
+      box.innerHTML = keys.map(k => {
+        const c = savedCustomersCache[k];
+        return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><b>👤 ${c.name || 'Guest'} — 📱 ${c.phone}</b><span style="font-size:0.8rem; color:var(--text-muted);">${c.date || ''}</span></div>`;
+      }).join("");
+      return;
+    }
+        if (strip) strip.style.display = "grid";
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const daysBack = (period === "week") ? 6 : 29;
+    const minTs = startOfToday.getTime() - daysBack * 86400000;
+
+    const foodOrders = Object.keys(allOrdersCache)
+      .map(k => allOrdersCache[k])
+      .filter(o => o && o.type !== "BILL_REQUEST" && o.createdAt && o.createdAt >= minTs && o.createdAt <= now + 60000)
+      .sort((a, b) => a.createdAt - b.createdAt);
+
+    const guestsMap = {};
+    foodOrders.forEach(o => {
+      const phone = String(o.guestPhone || "").replace(/\D/g, "").trim();
+      if (!phone) return;
+
+      if (!guestsMap[phone]) {
+        guestsMap[phone] = {
+          phone,
+          name: o.guestName || (savedCustomersCache[phone] && savedCustomersCache[phone].name) || "Guest",
+          visits: [],
+          totalSpend: 0
+        };
+      }
+      if (o.guestName) guestsMap[phone].name = o.guestName;
+            const g = guestsMap[phone];
+      const dObj = new Date(o.createdAt);
+      const dateStr = dObj.toLocaleDateString("en-IN", { day: "2-digit", month: "short", weekday: "short" });
+      const lastVisit = g.visits[g.visits.length - 1];
+
+      const sameVisit = lastVisit && (
+        (o.billId && lastVisit.billId === o.billId) ||
+        (!o.billId && !lastVisit.billId && (o.createdAt - lastVisit.lastTs <= TWO_HOURS_MS))
+      );
+
+      if (sameVisit) {
+        lastVisit.lastTs = o.createdAt;
+        if (o.billId && o.finalCollected) {
+          lastVisit.spend = Number(o.finalCollected);
+        } else {
+          lastVisit.spend += (Number(o.total) || 0);
+        }
+      } else {
+        const initialSpend = (o.billId && o.finalCollected) ? Number(o.finalCollected) : (Number(o.total) || 0);
+        g.visits.push({
+          billId: o.billId || null,
+          table: o.table,
+          date: dateStr,
+          time: o.time || "",
+          lastTs: o.createdAt,
+          spend: initialSpend
+        });
+      }
+    });
+        const repeatGuests = Object.values(guestsMap)
+      .map(g => {
+        g.totalSpend = g.visits.reduce((sum, v) => sum + v.spend, 0);
+        return g;
+      })
+      .filter(g => g.visits.length >= 2)
+      .sort((a, b) => b.visits.length - a.visits.length || b.totalSpend - a.totalSpend);
+
+    const totalRepeatVisits = repeatGuests.reduce((s, g) => s + g.visits.length, 0);
+    const totalRepeatSpend = repeatGuests.reduce((s, g) => s + g.totalSpend, 0);
+
+    document.getElementById("g-repeat-count").innerText = repeatGuests.length;
+    document.getElementById("g-repeat-visits").innerText = totalRepeatVisits;
+    document.getElementById("g-repeat-spend").innerText = "₹" + totalRepeatSpend;
+
+    if (repeatGuests.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No repeat guests (2+ visits) recorded in ${period === 'week' ? 'this week' : 'this month'} yet.</div>`;
+      return;
+    }
+
+    box.innerHTML = repeatGuests.map((g, idx) => {
+      const detailId = `rep-g-${period}-${idx}`;
+      const visitsHTML = g.visits.slice().reverse().map((v, vIdx) => `
+        <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed rgba(200,162,83,0.4); font-size:0.8rem;">
+          <span>Visit #${g.visits.length - vIdx} • ${v.date} (${v.time}) • Tbl #${v.table}</span>
+          <b style="color:var(--navy);">₹${v.spend}</b>
+        </div>
+      `).join("");
+
+      return `
+        <div class="card" style="border-left:4px solid var(--gold); cursor:pointer;" onclick="toggleHistGroup('${detailId}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <div>
+              <b style="color:var(--navy); font-size:0.98rem;">👤 ${g.name}</b>
+              <div style="font-size:0.78rem; color:var(--text-muted);">📱 ${g.phone} • <span style="color:#15803D; font-weight:800;">${g.visits.length} Visits</span> ▼</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800; font-size:1.05rem; color:#9A742C;">₹${g.totalSpend}</div>
+              <div style="font-size:0.68rem; color:var(--text-muted);">Total Spent</div>
+            </div>
+          </div>
+          <div id="${detailId}" style="display:none; margin-top:8px; padding-top:6px; border-top:1px solid rgba(200,162,83,0.4);">
+            ${visitsHTML}
+          </div>
+        </div>`;
+    }).join("");
+  }
+  
 </script>
 </body>
 </html>
