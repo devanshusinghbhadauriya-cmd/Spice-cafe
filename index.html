@@ -69,7 +69,13 @@
       display: flex; gap: 11px; align-items: center;
       box-shadow: 0 3px 10px rgba(11,25,44,0.04); position: relative;
     }
-    .dish-card.sold-out { opacity: 0.58; }
+    .dish-card.sold-out {
+  opacity: 0.52;
+  background: #EFECE6;
+  border-color: #D1D5DB;
+  filter: grayscale(85%);
+  transition: all 0.25s ease;
+}
     .dish-img {
       width: 78px; height: 78px; border-radius: 12px; border: 1.5px solid var(--gold);
       object-fit: cover; flex-shrink: 0; cursor: pointer;
@@ -251,6 +257,10 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--navy);">Your Table Order</h3>
         <button type="button" onclick="closeModal('cart-modal')" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">✕</button>
+      </div>
+      <div style="background:#FFFDF7; padding:9px 12px; border-radius:12px; border:1.5px solid var(--gold); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <span style="font-size:0.84rem; font-weight:700; color:var(--navy);">🪑 Table Number *:</span>
+        <input type="number" id="cart-table-input" min="1" max="99" placeholder="e.g. 4" oninput="syncCartTableInput(this.value)" style="width:95px; margin:0; padding:6px 10px; text-align:center; font-weight:800; font-size:0.95rem;" />
       </div>
       <div id="cart-items-list" style="margin-bottom:12px;"></div>
       <div id="guest-form-box" style="background:#fff; padding:10px 12px; border-radius:12px; border:1.5px solid var(--gold); margin-bottom:12px;">
@@ -492,7 +502,11 @@
       const isBest = Boolean(d.isBestseller);
       const qty = cart[id] ? cart[id].qty : 0;
 
-      let actionHTML = `<span style="font-size:0.74rem; color:#B91C1C; font-weight:800;">Sold Out</span>`;
+      const stockBadge = inStock
+        ? `<span style="font-size:0.68rem; color:#15803D; font-weight:800; background:#DCFCE7; padding:2px 7px; border-radius:99px; margin-left:6px;">● In Stock</span>`
+        : `<span style="font-size:0.68rem; color:#B91C1C; font-weight:800; background:#FEE2E2; padding:2px 7px; border-radius:99px; margin-left:6px;">● Out of Stock</span>`;
+
+      let actionHTML = `<span style="font-size:0.74rem; color:#B91C1C; font-weight:800;">Out of Stock</span>`;
       if (inStock) {
         actionHTML = qty > 0
           ? `<div class="qty-stepper"><button type="button" onclick="changeQty('${id}', -1)">−</button><span>${qty}</span><button type="button" onclick="changeQty('${id}', 1)">+</button></div>`
@@ -506,7 +520,7 @@
             ${isBest ? `<div class="bestseller-tag">★ Bestseller</div>` : ''}
             <div class="dish-title">${d.name}</div>
             <div class="dish-desc">${d.desc || ''}</div>
-            <div class="dish-price">₹${d.price}</div>
+            <div class="dish-price">₹${d.price} ${stockBadge}</div>
           </div>
           <div class="add-col">${actionHTML}</div>
         </div>`;
@@ -601,9 +615,26 @@
     document.getElementById("guest-name").focus();
   }
 
+  function syncCartTableInput(val) {
+    const clean = String(val || "").replace(/\D/g, "").trim();
+    if (clean && Number(clean) > 0) {
+      tableNumber = String(Number(clean));
+      document.getElementById("table-display").innerText = "🪑 Table #" + tableNumber;
+      try {
+        localStorage.setItem("db_active_table", tableNumber);
+        localStorage.setItem("db_table_ts", String(Date.now()));
+      } catch (e) {}
+    } else {
+      tableNumber = "";
+      document.getElementById("table-display").innerText = "🪑 Select Table";
+    }
+  }
+
   function openCartSheet() {
     const items = Object.values(cart);
     if (items.length === 0) return;
+    const tblBox = document.getElementById("cart-table-input");
+    if (tblBox) tblBox.value = tableNumber || "";
     syncGuestFormVisibility();
     const total = items.reduce((s, x) => s + x.qty * x.price, 0);
     document.getElementById("cart-items-list").innerHTML = items.map(x => `
@@ -626,10 +657,14 @@
   async function placeOrder() {
     const items = Object.values(cart);
     if (items.length === 0) return;
+    const cartTblVal = (document.getElementById("cart-table-input")?.value || "").trim();
+    if (cartTblVal && Number(cartTblVal) > 0) {
+      tableNumber = String(Number(cartTblVal));
+      document.getElementById("table-display").innerText = "🪑 Table #" + tableNumber;
+    }
     if (!tableNumber) {
-      pendingOrderAfterTable = true;
-      openTableModal();
-      return;
+      document.getElementById("cart-table-input")?.focus();
+      return alert("⚠️ Please enter your Table Number before placing order!");
     }
 
     const guestName = document.getElementById("guest-name").value.trim();
@@ -907,10 +942,29 @@
     document.getElementById("feedback-modal").style.display = "none";
   }
 
+  async function syncMenuStockLive() {
+    try {
+      const res = await fetch(`${DB_URL}/menu.json`);
+      const freshMenu = (await res.json()) || {};
+      if (JSON.stringify(freshMenu) !== JSON.stringify(menuData)) {
+        menuData = freshMenu;
+        // अगर कोई आइटम कार्ट में था और एडमिन ने Out of Stock कर दिया, तो कार्ट से हटा दें
+        Object.keys(cart).forEach(id => {
+          if (!menuData[id] || menuData[id].inStock === false) delete cart[id];
+        });
+        updateCartBar();
+        renderMenu();
+      }
+    } catch (e) {}
+  }
+
   initTable();
   loadCategoriesAndMenu();
   syncTableOrders();
-  setInterval(syncTableOrders, 4000);
+  setInterval(() => {
+    syncTableOrders();
+    syncMenuStockLive();
+  }, 4000);
 </script>
 </body>
 </html>
