@@ -181,18 +181,20 @@
   <div id="pin-screen">
     <div class="pin-card">
       <h1>Royal Management</h1>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Counter Staff PIN</p>
-      <input type="password" id="pin-box" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
-      <button type="button" class="btn-royal" onclick="unlockAdmin()">Unlock Counter</button>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Sign in with Authorized Staff / Owner Email</p>
+      <input type="email" id="admin-email-box" placeholder="Admin Email *" autocomplete="username" />
+      <input type="password" id="pin-box" placeholder="Password *" autocomplete="current-password" />
+      <button type="button" id="login-submit-btn" class="btn-royal" onclick="unlockAdmin()">Unlock Counter</button>
     </div>
   </div>
 
   <div id="master-pin-modal" style="display:none; position:fixed; inset:0; background:rgba(11,25,44,0.82); justify-content:center; align-items:center; padding:20px; z-index:600;">
     <div class="pin-card">
       <h1 style="font-size:2.1rem;">🔒 Owner Vault</h1>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Master Owner PIN</p>
-      <input type="password" id="master-pin-box" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.5rem; letter-spacing:10px;" />
-      <button type="button" class="btn-royal" onclick="verifyMasterPin()">Verify Owner Access</button>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Owner Email & Password</p>
+      <input type="email" id="owner-email-box" placeholder="Owner Email *" />
+      <input type="password" id="master-pin-box" placeholder="Owner Password *" />
+      <button type="button" id="owner-verify-btn" class="btn-royal" onclick="verifyMasterPin()">Verify Owner Access</button>
       <button type="button" onclick="closeMasterModal()" style="margin-top:10px; background:none; border:none; color:var(--text-muted); font-size:0.85rem; text-decoration:underline; cursor:pointer;">Cancel</button>
     </div>
   </div>
@@ -403,11 +405,58 @@
     </div>
   </div>
   <script>
-  const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
-  const OWNER_PIN = "2580";
-  const MASTER_PIN = "9999";
+    const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
+  const API_KEY = "AIzaSyD-_-iaM2jtcZW9XrEAUn8xc9uWf__7dKs";
+  const OWNER_EMAIL = "divyanshusinghbhadoriya9520@gmail.com";
   const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=80";
   const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+
+  let authToken = "";
+  let authEmail = "";
+
+  function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts) {
+    if (typeof url === "string" && url.startsWith(DB_URL) && authToken) {
+      const sep = url.includes("?") ? "&" : "?";
+      url = `${url}${sep}auth=${encodeURIComponent(authToken)}`;
+    }
+    return _origFetch(url, opts);
+  };
+
+  async function firebaseSignIn(email, password) {
+    const res = await _origFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: true })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || "LOGIN_FAILED");
+    return data;
+  }
+
+  async function refreshFirebaseToken() {
+    const rToken = sessionStorage.getItem("db_refresh_token");
+    if (!rToken) return false;
+    try {
+      const res = await _origFetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(rToken)}`
+      });
+      const data = await res.json();
+      if (data.id_token) {
+        authToken = data.id_token;
+        sessionStorage.setItem("db_id_token", data.id_token);
+        if (data.refresh_token) sessionStorage.setItem("db_refresh_token", data.refresh_token);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
 
   const VERIFIED_CAT_PHOTOS = {
     "Thali & Combos": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80",
@@ -475,36 +524,52 @@
       if (ctx.state === "suspended") ctx.resume().then(run); else run();
     } catch (e) {}
   }
+   async function unlockAdmin() {
+    const email = document.getElementById("admin-email-box").value.trim();
+    const pass = document.getElementById("pin-box").value;
+    if (!email || !pass) return alert("⚠️ Please enter both Email and Password!");
 
-  function unlockAdmin() {
-    const val = document.getElementById("pin-box").value.trim();
-    if (val === OWNER_PIN || val === MASTER_PIN) {
-      try { sessionStorage.setItem("sg_admin_ok", "true"); } catch (e) {}
+    const btn = document.getElementById("login-submit-btn");
+    btn.disabled = true; btn.innerText = "Verifying...";
+    try {
+      const data = await firebaseSignIn(email, pass);
+      authToken = data.idToken;
+      authEmail = data.email;
+      sessionStorage.setItem("db_id_token", data.idToken);
+      sessionStorage.setItem("db_refresh_token", data.refreshToken);
+      sessionStorage.setItem("db_admin_email", data.email);
       document.getElementById("pin-screen").style.display = "none";
       document.getElementById("dashboard").style.display = "block";
       playSaGaPaSa(false);
       startDashboard();
-    } else {
-      alert("Incorrect PIN!");
+    } catch (e) {
+      alert("❌ Invalid Email or Password!");
       document.getElementById("pin-box").value = "";
+    } finally {
+      btn.disabled = false; btn.innerText = "Unlock Counter";
     }
   }
 
-  document.getElementById("pin-box").addEventListener("keyup", function(e) { if (e.key === "Enter" || this.value.length === 4) unlockAdmin(); });
-  document.getElementById("master-pin-box").addEventListener("keyup", function(e) { if (e.key === "Enter" || this.value.length === 4) verifyMasterPin(); });
+  document.getElementById("pin-box").addEventListener("keyup", function(e) { if (e.key === "Enter") unlockAdmin(); });
+  document.getElementById("master-pin-box").addEventListener("keyup", function(e) { if (e.key === "Enter") verifyMasterPin(); });
 
   function startDashboard() {
     loadBillSettings(); loadOrders(); loadCategories(); loadMenu(); loadFeedbacks(); loadGoogleLink(); loadCustomers();
     setInterval(loadOrders, 4000);
+    setInterval(refreshFirebaseToken, 45 * 60 * 1000);
   }
 
-  try {
-    if (sessionStorage.getItem("sg_admin_ok") === "true") {
-      document.getElementById("pin-screen").style.display = "none";
-      document.getElementById("dashboard").style.display = "block";
-      startDashboard();
-    }
-  } catch (e) {}
+  (async function restoreAdminSession() {
+    try {
+      const savedEmail = sessionStorage.getItem("db_admin_email");
+      if (savedEmail && await refreshFirebaseToken()) {
+        authEmail = savedEmail;
+        document.getElementById("pin-screen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        startDashboard();
+      }
+    } catch (e) {}
+  })();
 
   function showTab(name) {
     if (name === "owner") {
@@ -547,13 +612,26 @@
     if (subName === "customers") loadCustomers();
   }
 
-  function verifyMasterPin() {
-    if (document.getElementById("master-pin-box").value.trim() === MASTER_PIN) {
+  async function verifyMasterPin() {
+    const email = (document.getElementById("owner-email-box")?.value || "").trim().toLowerCase();
+    const pass = document.getElementById("master-pin-box").value;
+    if (!email || !pass) return alert("⚠️ Enter both Owner Email & Password!");
+    if (email !== OWNER_EMAIL.trim().toLowerCase()) {
+      return alert("❌ Access Denied! Only Owner Email can unlock the Owner Vault.");
+    }
+    const btn = document.getElementById("owner-verify-btn");
+    btn.disabled = true; btn.innerText = "Verifying...";
+    try {
+      const data = await firebaseSignIn(email, pass);
+      authToken = data.idToken;
+      sessionStorage.setItem("db_id_token", data.idToken);
       document.getElementById("master-pin-modal").style.display = "none";
       openOwnerVaultUI();
-    } else {
-      alert("❌ Wrong Master Owner PIN!");
+    } catch (e) {
+      alert("❌ Wrong Owner Password!");
       document.getElementById("master-pin-box").value = "";
+    } finally {
+      btn.disabled = false; btn.innerText = "Verify Owner Access";
     }
   }
   function closeMasterModal() { document.getElementById("master-pin-modal").style.display = "none"; }
@@ -723,9 +801,38 @@
     loadOrders();
   }
 
+  function verifyItemsAgainstMenu(itemsList) {
+    const priceByName = {};
+    Object.values(menuData || {}).forEach(d => {
+      if (d && d.name) priceByName[d.name.trim().toLowerCase()] = Number(d.price) || 0;
+    });
+    let verifiedTotal = 0;
+    let tampered = false;
+    itemsList.forEach(item => {
+      let rowCalc = 0, matchedAll = true;
+      String(item.text || "").split(",").forEach(part => {
+        const m = part.trim().match(/^(\d+)x\s+(.+?)(?:\s+\(.*\))?$/i);
+        if (m) {
+          const qty = Number(m[1]), dishName = m[2].trim().toLowerCase();
+          if (priceByName[dishName] !== undefined) rowCalc += qty * priceByName[dishName];
+          else matchedAll = false;
+        } else matchedAll = false;
+      });
+      if (matchedAll && rowCalc > 0) {
+        if (rowCalc !== Number(item.price)) tampered = true;
+        item.price = rowCalc;
+      }
+      verifiedTotal += Number(item.price) || 0;
+    });
+    return { verifiedTotal, tampered };
+  }
+
   function openBillGenerator(sKey) {
     const sess = pendingSessionsMap[sKey];
     if (!sess) return;
+    const check = verifyItemsAgainstMenu(sess.itemsList);
+    sess.foodTotal = check.verifiedTotal;
+
     activeBillSession = { ...sess, billNo: "DB-" + (billConfig.nextBillNo || 1001) };
     selectedPayMode = sess.preferredPayMode || "Online";
     document.getElementById("pm-online").classList.toggle("active", selectedPayMode === "Online");
@@ -740,8 +847,8 @@
     if (billConfig.gstNo) taxParts.push("GSTIN: " + billConfig.gstNo);
     if (billConfig.fssaiNo) taxParts.push("FSSAI: " + billConfig.fssaiNo);
     document.getElementById("bm-tax-ids").innerText = taxParts.join(" | ") || "Tax & License No. not added";
-    document.getElementById("bm-guest-line").innerText = `Table #${sess.table} • Customer: ${sess.guestName}`;
-    document.getElementById("bm-items-list").innerHTML = sess.itemsList.map(i => `<div class="t-row"><span>${i.text}</span><b>₹${i.price}</b></div>`).join("");
+    document.getElementById("bm-guest-line").innerText = `Table #${sess.table} • Customer: ${sess.guestName}` + (check.tampered ? " ⚠️ (Adjusted to Real Menu Rate)" : "");
+    document.getElementById("bm-items-list").innerHTML = sess.itemsList.map(i => `<div class="t-row"><span>${esc(i.text)}</span><b>₹${i.price}</b></div>`).join("");
 
     if (sess.billDraft) {
       activeBillSession.billNo = sess.billDraft.billNo;
