@@ -193,7 +193,7 @@
     <h1>Desi Bites</h1>
     <div class="hero-sub">Pure Vegetarian • Royal Dining</div>
     <div class="table-badge-row">
-      <span class="table-pill" id="table-display" onclick="openTableModal()">🪑 Table #1</span>
+      <span class="table-pill" id="table-display" onclick="openTableModal()">🪑 Select Table</span>
     </div>
   </div>
 
@@ -220,7 +220,7 @@
     <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.1rem;">View Cart & Order →</div>
   </div>
 
-  <div class="modal-backdrop center" id="table-modal">
+  <div class="modal-backdrop center" id="table-modal" style="z-index:350;">
     <div class="center-card">
       <h2 style="font-family:'Cormorant Garamond',serif; color:var(--navy); font-size:1.6rem;">Select Your Table</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin:6px 0 14px;">Enter the table number printed on your QR stand</p>
@@ -257,10 +257,6 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--navy);">Your Table Order</h3>
         <button type="button" onclick="closeModal('cart-modal')" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">✕</button>
-      </div>
-      <div style="background:#FFFDF7; padding:9px 12px; border-radius:12px; border:1.5px solid var(--gold); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--navy);">🪑 Table Number *:</span>
-        <input type="number" id="cart-table-input" min="1" max="99" placeholder="e.g. 4" oninput="syncCartTableInput(this.value)" style="width:95px; margin:0; padding:6px 10px; text-align:center; font-weight:800; font-size:0.95rem;" />
       </div>
       <div id="cart-items-list" style="margin-bottom:12px;"></div>
       <div id="guest-form-box" style="background:#fff; padding:10px 12px; border-radius:12px; border:1.5px solid var(--gold); margin-bottom:12px;">
@@ -328,6 +324,31 @@
   let hadActiveSession = false;
   let lastClosedSessionSig = "";
   let pendingOrderAfterTable = false;
+  let lastOrderPlacedAt = 0;
+
+  function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function getMyOrderKeys() {
+    try {
+      const arr = JSON.parse(localStorage.getItem("db_my_order_keys") || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveMyOrderKey(newKey) {
+    if (!newKey) return;
+    try {
+      const keys = getMyOrderKeys();
+      if (!keys.includes(newKey)) keys.push(newKey);
+      localStorage.setItem("db_my_order_keys", JSON.stringify(keys.slice(-25)));
+    } catch (e) {}
+  }
+
+  function clearMyOrderKeys() {
+    try { localStorage.removeItem("db_my_order_keys"); } catch (e) {}
+  }
 
   function initTable() {
     const params = new URLSearchParams(window.location.search);
@@ -421,7 +442,7 @@
     const bar = document.getElementById("category-bar");
     let html = `<button type="button" class="cat-pill ${activeCategory === 'BESTSELLERS' ? 'active' : ''}" onclick="selectCategory('BESTSELLERS')">★ Bestsellers</button>`;
     html += categoriesList.map(c => {
-      const safe = c.replace(/'/g, "\\'");
+      const safe = c.replace(/'/g, "\'");
       return `<button type="button" class="cat-pill ${activeCategory === c ? 'active' : ''}" onclick="selectCategory('${safe}')">${c}</button>`;
     }).join("");
     bar.innerHTML = html;
@@ -474,7 +495,7 @@
         sugBox.style.display = "flex";
         sugBox.innerHTML = keys.slice(0, 6).map(id => {
           const nm = menuData[id].name;
-          const safe = nm.replace(/'/g, "\\'");
+          const safe = nm.replace(/'/g, "\'");
           return `<button type="button" onclick="applyQuickSearch('${safe}')" style="white-space:nowrap; background:#FFFDF7; border:1px solid var(--gold); color:var(--navy); padding:4px 11px; border-radius:99px; font-size:0.75rem; font-weight:700; cursor:pointer;">${nm}</button>`;
         }).join("");
       } else {
@@ -615,33 +636,16 @@
     document.getElementById("guest-name").focus();
   }
 
-  function syncCartTableInput(val) {
-    const clean = String(val || "").replace(/\D/g, "").trim();
-    if (clean && Number(clean) > 0) {
-      tableNumber = String(Number(clean));
-      document.getElementById("table-display").innerText = "🪑 Table #" + tableNumber;
-      try {
-        localStorage.setItem("db_active_table", tableNumber);
-        localStorage.setItem("db_table_ts", String(Date.now()));
-      } catch (e) {}
-    } else {
-      tableNumber = "";
-      document.getElementById("table-display").innerText = "🪑 Select Table";
-    }
-  }
-
   function openCartSheet() {
     const items = Object.values(cart);
     if (items.length === 0) return;
-    const tblBox = document.getElementById("cart-table-input");
-    if (tblBox) tblBox.value = tableNumber || "";
     syncGuestFormVisibility();
     const total = items.reduce((s, x) => s + x.qty * x.price, 0);
     document.getElementById("cart-items-list").innerHTML = items.map(x => `
       <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(200,162,83,0.3);">
         <div>
-          <b style="color:var(--navy);">${x.name}</b>
-          ${x.note ? `<div style="font-size:0.74rem; color:#9A742C;">Note: ${x.note}</div>` : ''}
+          <b style="color:var(--navy);">${esc(x.name)}</b>
+          ${x.note ? `<div style="font-size:0.74rem; color:#9A742C;">Note: ${esc(x.note)}</div>` : ''}
           <div style="font-size:0.8rem; color:var(--text-muted);">₹${x.price} × ${x.qty}</div>
         </div>
         <div class="qty-stepper">
@@ -657,30 +661,53 @@
   async function placeOrder() {
     const items = Object.values(cart);
     if (items.length === 0) return;
-    const cartTblVal = (document.getElementById("cart-table-input")?.value || "").trim();
-    if (cartTblVal && Number(cartTblVal) > 0) {
-      tableNumber = String(Number(cartTblVal));
-      document.getElementById("table-display").innerText = "🪑 Table #" + tableNumber;
-    }
+
     if (!tableNumber) {
-      document.getElementById("cart-table-input")?.focus();
-      return alert("⚠️ Please enter your Table Number before placing order!");
+      pendingOrderAfterTable = true;
+      closeModal("cart-modal");
+      openTableModal();
+      return;
     }
 
-    const guestName = document.getElementById("guest-name").value.trim();
+    const nowCheck = Date.now();
+    if (nowCheck - lastOrderPlacedAt < 15000) {
+      const waitSec = Math.ceil((15000 - (nowCheck - lastOrderPlacedAt)) / 1000);
+      return alert(`⏳ Please wait ${waitSec} seconds before sending another order.`);
+    }
+
+    const guestName = document.getElementById("guest-name").value.trim().slice(0, 45);
     const guestPhone = document.getElementById("guest-phone").value.replace(/\D/g, "").trim();
 
     if (!guestName) {
+      document.getElementById("cart-modal").style.display = "flex";
       editGuestDetails();
       return alert("⚠️ Please enter your Name before placing your first order!");
     }
     if (guestPhone.length !== 10) {
+      document.getElementById("cart-modal").style.display = "flex";
       editGuestDetails();
       return alert("⚠️ Please enter a valid 10-digit WhatsApp Number!");
     }
 
     const btn = document.getElementById("place-order-btn");
     btn.disabled = true; btn.innerText = "Sending to Kitchen...";
+
+    let verifiedTotal = 0;
+    const verifiedParts = [];
+    for (const x of items) {
+      const liveDish = menuData[x.id];
+      if (!liveDish || liveDish.inStock === false) continue;
+      const realPrice = Number(liveDish.price) || 0;
+      const safeQty = Math.min(20, Math.max(1, Number(x.qty) || 1));
+      const cleanNote = String(x.note || "").replace(/[<>]/g, "").trim().slice(0, 80);
+      verifiedTotal += realPrice * safeQty;
+      verifiedParts.push(`${safeQty}x ${liveDish.name}${cleanNote ? ` (${cleanNote})` : ''}`);
+    }
+
+    if (verifiedParts.length === 0 || verifiedTotal <= 0) {
+      btn.disabled = false; btn.innerText = "✓ Send Order to Kitchen";
+      return alert("⚠️ Selected items are currently unavailable.");
+    }
 
     try {
       localStorage.setItem("db_guest_name", guestName);
@@ -689,20 +716,23 @@
       localStorage.setItem("db_table_ts", String(Date.now()));
     } catch (e) {}
 
-    const itemsSummary = items.map(x => `${x.qty}x ${x.name}${x.note ? ` (${x.note})` : ''}`).join(", ");
-    const total = items.reduce((s, x) => s + x.qty * x.price, 0);
+    const itemsSummary = verifiedParts.join(", ");
     const now = Date.now();
     const timeStr = new Date(now).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
 
     try {
-      await fetch(`${DB_URL}/orders.json`, {
+      const postRes = await fetch(`${DB_URL}/orders.json`, {
         method: "POST",
         body: JSON.stringify({
           table: tableNumber, guestName, guestPhone,
-          items: itemsSummary, total, status: "Pending",
+          items: itemsSummary, total: verifiedTotal, status: "Pending",
           createdAt: now, time: timeStr, rushAlert: false
         })
       });
+      const postData = await postRes.json();
+      if (postData && postData.name) saveMyOrderKey(postData.name);
+
+      lastOrderPlacedAt = Date.now();
 
       const dateStr = new Date(now).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
       fetch(`${DB_URL}/customers/${guestPhone}.json`, {
@@ -724,14 +754,29 @@
 
   async function syncTableOrders() {
     try {
-      const res = await fetch(`${DB_URL}/orders.json`);
-      const data = (await res.json()) || {};
-      const now = Date.now();
+      const myKeys = getMyOrderKeys();
+      const tracker = document.getElementById("live-tracker-area");
+      if (myKeys.length === 0) {
+        tracker.innerHTML = "";
+        return;
+      }
 
+      const results = await Promise.all(
+        myKeys.map(async k => {
+          try {
+            const r = await fetch(`${DB_URL}/orders/${k}.json`);
+            const val = await r.json();
+            return val ? { key: k, ...val } : null;
+          } catch (e) { return null; }
+        })
+      );
+
+      const now = Date.now();
       const myPhone = (document.getElementById("guest-phone")?.value || "").replace(/\D/g, "").trim();
-      const tableOrders = Object.keys(data).map(k => ({ key: k, ...data[k] }))
+      const tableOrders = results
         .filter(o => {
-          if (!o || String(o.table) !== String(tableNumber) || !o.createdAt || (now - o.createdAt > TWO_HOURS_MS)) return false;
+          if (!o || !o.createdAt || (now - o.createdAt > TWO_HOURS_MS)) return false;
+          if (tableNumber && String(o.table) !== String(tableNumber)) return false;
           if (myPhone && o.guestPhone && String(o.guestPhone).trim() !== myPhone) return false;
           return true;
         })
@@ -740,8 +785,6 @@
       const unpaidFood = tableOrders.filter(o => o.type !== "BILL_REQUEST" && o.status !== "Paid");
       const billReq = tableOrders.find(o => o.type === "BILL_REQUEST" && o.status !== "Paid");
       const paidOrders = tableOrders.filter(o => o.status === "Paid");
-
-      const tracker = document.getElementById("live-tracker-area");
 
       if (unpaidFood.length === 0 && !billReq) {
         tracker.innerHTML = "";
@@ -755,6 +798,7 @@
 
         if (hadActiveSession || hasNewSettlement) {
           tableNumber = "";
+          clearMyOrderKeys();
           try {
             if (latestPaidAt) localStorage.setItem("db_last_paid_at", String(latestPaidAt));
             localStorage.removeItem("db_active_table");
@@ -794,11 +838,11 @@
       tracker.innerHTML = `
         <div class="tracker-box">
           <div class="tracker-top">
-            <b style="font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--navy);">Table #${tableNumber} Live Order</b>
+            <b style="font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--navy);">Table #${esc(tableNumber)} Live Order</b>
             ${statusBadge}
           </div>
           <div style="font-size:0.82rem; color:var(--text-dark); line-height:1.45;">
-            ${unpaidFood.map(o => `• ${o.items} <span style="color:#9A742C; font-weight:700;">(₹${o.total})</span>`).join("<br>")}
+            ${unpaidFood.map(o => `• ${esc(o.items)} <span style="color:#9A742C; font-weight:700;">(₹${Number(o.total) || 0})</span>`).join("<br>")}
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(200,162,83,0.5);">
             <span style="font-weight:800; color:var(--navy);">Running Total: ₹${runningTotal}</span>
@@ -827,8 +871,8 @@
     const total = food.reduce((s, o) => s + (Number(o.total) || 0), 0);
 
     document.getElementById("bill-summary-body").innerHTML = `
-      <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Table #${tableNumber} — Items Ordered:</div>
-      ${food.map(o => `<div>• ${o.items} — <b>₹${o.total}</b></div>`).join("")}
+      <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Table #${esc(tableNumber)} — Items Ordered:</div>
+      ${food.map(o => `<div>• ${esc(o.items)} — <b>₹${Number(o.total) || 0}</b></div>`).join("")}
       <hr style="margin:8px 0; border:none; border-top:1px dashed var(--gold);" />
       <div style="display:flex; justify-content:space-between; font-size:1.05rem; font-weight:800; color:var(--navy);">
         <span>Grand Total</span><span>₹${total}</span>
@@ -847,8 +891,8 @@
         </div>
         <button type="button" class="btn-gold" onclick="requestFinalBill()">🔔 Request Final Bill</button>`;
     } else {
-      const chosenTxt = billReq.preferredPayMode ? ` (${billReq.preferredPayMode})` : "";
-      act.innerHTML = `<div style="text-align:center; padding:10px; background:#FEF3C7; color:#92400E; border-radius:12px; font-weight:700; font-size:0.85rem;">🔔 Final Bill Requested${chosenTxt}! Our staff is bringing your bill to Table #${tableNumber}.</div>`;
+      const chosenTxt = billReq.preferredPayMode ? ` (${esc(billReq.preferredPayMode)})` : "";
+      act.innerHTML = `<div style="text-align:center; padding:10px; background:#FEF3C7; color:#92400E; border-radius:12px; font-weight:700; font-size:0.85rem;">🔔 Final Bill Requested${chosenTxt}! Our staff is bringing your bill to Table #${esc(tableNumber)}.</div>`;
     }
     document.getElementById("bill-modal").style.display = "flex";
   }
@@ -862,7 +906,7 @@
   async function requestFinalBill() {
     const now = Date.now();
     const timeStr = new Date(now).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-    await fetch(`${DB_URL}/orders.json`, {
+    const billRes = await fetch(`${DB_URL}/orders.json`, {
       method: "POST",
       body: JSON.stringify({
         type: "BILL_REQUEST", table: tableNumber,
@@ -872,6 +916,9 @@
         status: "Pending", createdAt: now, time: timeStr
       })
     });
+    const billData = await billRes.json();
+    if (billData && billData.name) saveMyOrderKey(billData.name);
+
     closeModal("bill-modal");
     syncTableOrders();
 
@@ -948,7 +995,6 @@
       const freshMenu = (await res.json()) || {};
       if (JSON.stringify(freshMenu) !== JSON.stringify(menuData)) {
         menuData = freshMenu;
-        // अगर कोई आइटम कार्ट में था और एडमिन ने Out of Stock कर दिया, तो कार्ट से हटा दें
         Object.keys(cart).forEach(id => {
           if (!menuData[id] || menuData[id].inStock === false) delete cart[id];
         });
@@ -968,4 +1014,3 @@
 </script>
 </body>
 </html>
- 
