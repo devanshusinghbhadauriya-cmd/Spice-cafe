@@ -477,7 +477,19 @@
   let pendingSessionsMap = {};
   let activeBillSession = null;
   let selectedPayMode = "Online";
-  let billConfig = { restName: "Desi Bites Restaurant", restAddr: "Pure Vegetarian Royal Dining", gstNo: "", fssaiNo: "", nextBillNo: 1001 };
+  let billConfig = { restName: "Desi Bites Restaurant", restAddr: "Pure Vegetarian Royal Dining", gstNo: "", fssaiNo: "", nextBillNo: 1, lastBillDate: "" };
+
+function getTodayDateKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}${m}${day}`;
+}
+
+function formatDailyBillNo(seq) {
+  return `DB-${getTodayDateKey()}-${String(seq).padStart(2, "0")}`;
+}
 
   let currentHistoryPeriod = "today";
   let menuData = {};
@@ -650,12 +662,13 @@
   }
 
   async function saveBillSettings() {
-    billConfig = {
+      billConfig = {
       restName: document.getElementById("cfg-rest-name").value.trim() || "Desi Bites Restaurant",
       restAddr: document.getElementById("cfg-rest-addr").value.trim() || "Pure Vegetarian Dining",
       gstNo: document.getElementById("cfg-gst-no").value.trim().toUpperCase(),
       fssaiNo: document.getElementById("cfg-fssai-no").value.trim(),
-      nextBillNo: Number(document.getElementById("cfg-bill-seq").value) || 1001
+      nextBillNo: Number(document.getElementById("cfg-bill-seq").value) || 1,
+      lastBillDate: getTodayDateKey()
     };
     await fetch(`${DB_URL}/settings/billConfig.json`, { method: "PUT", body: JSON.stringify(billConfig) });
     alert("✅ Restaurant GST, FSSAI & Bill Header saved!");
@@ -833,7 +846,12 @@
     const check = verifyItemsAgainstMenu(sess.itemsList);
     sess.foodTotal = check.verifiedTotal;
 
-    activeBillSession = { ...sess, billNo: "DB-" + (billConfig.nextBillNo || 1001) };
+        const todayKey = getTodayDateKey();
+    if (billConfig.lastBillDate !== todayKey) {
+      billConfig.nextBillNo = 1;
+      billConfig.lastBillDate = todayKey;
+    }
+    activeBillSession = { ...sess, billNo: formatDailyBillNo(billConfig.nextBillNo || 1) };
     selectedPayMode = sess.preferredPayMode || "Online";
     document.getElementById("pm-online").classList.toggle("active", selectedPayMode === "Online");
     document.getElementById("pm-cash").classList.toggle("active", selectedPayMode === "Cash");
@@ -932,8 +950,9 @@
         body: JSON.stringify({ status: "BillSent", billDraft: draftData })
       });
       if (!activeBillSession.isBillPrinted) {
-        billConfig.nextBillNo = (Number(billConfig.nextBillNo) || 1001) + 1;
-        await fetch(`${DB_URL}/settings/billConfig/nextBillNo.json`, { method: "PUT", body: JSON.stringify(billConfig.nextBillNo) });
+        billConfig.lastBillDate = getTodayDateKey();
+        billConfig.nextBillNo = (Number(billConfig.nextBillNo) || 1) + 1;
+        await fetch(`${DB_URL}/settings/billConfig.json`, { method: "PATCH", body: JSON.stringify({ nextBillNo: billConfig.nextBillNo, lastBillDate: billConfig.lastBillDate }) });
       }
       loadOrders();
     }

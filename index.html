@@ -185,16 +185,93 @@
       color: var(--gold-light); border-color: var(--gold);
       box-shadow: 0 4px 12px rgba(11,25,44,0.22);
     }
+      /* === Animated Royal Branding === */
+    .hero-header { padding: 22px 16px 18px; position: relative; overflow: hidden; }
+    .hero-header h1 {
+      font-size: 2.9rem; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #E2C685 0%, #FFF7DC 45%, #C8A253 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShimmer 3.5s linear infinite;
+    }
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    .hero-divider {
+      width: 0; height: 2px; margin: 6px auto 7px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+      animation: expandLine 0.9s ease forwards;
+    }
+    @keyframes expandLine { to { width: 92px; } }
+    .hero-sub { animation: fadeUp 0.8s ease forwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === Larger Dish Image + Bestseller Overlay (No Veg Badge) === */
+    .dish-img-wrap { position: relative; flex-shrink: 0; }
+    .dish-img { width: 92px !important; height: 92px !important; border-radius: 14px !important; }
+    .img-best-overlay {
+      position: absolute; bottom: 5px; left: 5px; right: 5px; text-align: center;
+      background: linear-gradient(135deg, rgba(11,25,44,0.92), rgba(19,39,67,0.92));
+      color: var(--gold-light); border: 1px solid var(--gold);
+      font-size: 0.56rem; font-weight: 800; padding: 2px 4px;
+      border-radius: 99px; letter-spacing: 0.4px; text-transform: uppercase;
+    }
+
+    /* === Floating Track Order Button (Only Visible After Ordering) === */
+    .floating-track-btn {
+      position: fixed; right: 14px; bottom: 18px; z-index: 95;
+      background: linear-gradient(135deg, var(--navy-light), var(--navy));
+      color: var(--gold-light); border: 2px solid var(--gold);
+      padding: 11px 17px; border-radius: 99px; font-weight: 800; font-size: 0.83rem;
+      box-shadow: 0 8px 22px rgba(11,25,44,0.36); cursor: pointer;
+      display: none; align-items: center; gap: 7px;
+      transition: transform 0.15s ease;
+    }
+    .floating-track-btn:active { transform: scale(0.94); }
+    .track-pulse {
+      width: 9px; height: 9px; border-radius: 50%; background: #4ADE80;
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.75); }
+      70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); }
+      100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+    }
+
+    /* === 3-Step Progress Bar === */
+    .progress-steps { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 16px; position: relative; }
+    .progress-steps::before { content: ""; position: absolute; top: 14px; left: 16%; right: 16%; height: 3px; background: #E5E7EB; z-index: 0; }
+    .p-step { position: relative; z-index: 1; text-align: center; flex: 1; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .p-dot {
+      width: 30px; height: 30px; margin: 0 auto 5px; border-radius: 50%;
+      background: #E5E7EB; color: #6B7280; display: flex; align-items: center;
+      justify-content: center; font-size: 0.9rem; border: 2px solid #fff;
+    }
+    .p-step.done .p-dot { background: var(--navy); color: var(--gold-light); border-color: var(--gold); }
+    .p-step.done { color: var(--navy); }
+
+    /* === Slide-up Toast === */
+    #toast-msg {
+      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(16px);
+      background: rgba(11,25,44,0.95); color: var(--gold-light); border: 1.5px solid var(--gold);
+      padding: 9px 18px; border-radius: 99px; font-size: 0.82rem; font-weight: 700;
+      z-index: 400; opacity: 0; pointer-events: none; transition: all 0.25s ease; white-space: nowrap;
+    }
+    #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
+
 </head>
 <body>
 
   <div class="hero-header">
     <h1>Desi Bites</h1>
+    <div class="hero-divider"></div>
     <div class="hero-sub">Pure Vegetarian • Royal Dining</div>
-    <div class="table-badge-row">
-      <span class="table-pill" id="table-display" onclick="openTableModal()">🪑 Select Table</span>
-    </div>
   </div>
 
   <div class="sticky-controls">
@@ -207,9 +284,25 @@
   </div>
 
   <div class="container">
-    <div id="live-tracker-area"></div>
     <div class="cat-heading" id="active-cat-heading">★ Bestsellers</div>
     <div id="menu-list">Loading royal menu...</div>
+  </div>
+
+  <div id="toast-msg"></div>
+
+  <button type="button" id="floating-track-btn" class="floating-track-btn" onclick="openTrackModal()">
+    <span class="track-pulse"></span>
+    <span id="track-btn-label">Track Order</span>
+  </button>
+
+  <div class="modal-backdrop" id="track-modal" onclick="if(event.target===this) closeModal('track-modal')">
+    <div class="sheet-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--navy);">Live Order Tracker</h3>
+        <button type="button" onclick="closeModal('track-modal')" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">✕</button>
+      </div>
+      <div id="track-modal-body"></div>
+    </div>
   </div>
 
   <div class="bottom-cart-bar" id="bottom-cart-bar" onclick="openCartSheet()">
@@ -377,7 +470,8 @@
       }
     }
 
-    document.getElementById("table-display").innerText = tableNumber ? ("🪑 Table #" + tableNumber) : "🪑 Select Table";
+    const td = document.getElementById("table-display");
+    if (td) td.innerText = tableNumber ? ("🪑 Table #" + tableNumber) : "🪑 Select Table";
 
     try {
       const gn = localStorage.getItem("db_guest_name");
@@ -402,7 +496,8 @@
       localStorage.setItem("db_active_table", tableNumber);
       localStorage.setItem("db_table_ts", String(Date.now()));
     } catch (e) {}
-    document.getElementById("table-display").innerText = "🪑 Table #" + tableNumber;
+    const td = document.getElementById("table-display");
+    if (td) td.innerText = "🪑 Table #" + tableNumber;
     closeModal("table-modal");
     if (pendingOrderAfterTable) {
       pendingOrderAfterTable = false;
@@ -536,9 +631,11 @@
 
       return `
         <div class="dish-card ${inStock ? '' : 'sold-out'}">
-          <img class="dish-img" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" onclick="openDetailSheet('${id}')" />
+          <div class="dish-img-wrap" onclick="openDetailSheet('${id}')">
+            <img class="dish-img" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" />
+            ${isBest ? `<div class="img-best-overlay">★ Bestseller</div>` : ''}
+          </div>
           <div class="dish-info" onclick="openDetailSheet('${id}')">
-            ${isBest ? `<div class="bestseller-tag">★ Bestseller</div>` : ''}
             <div class="dish-title">${d.name}</div>
             <div class="dish-desc">${d.desc || ''}</div>
             <div class="dish-price">₹${d.price} ${stockBadge}</div>
@@ -752,12 +849,28 @@
     }
   }
 
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast-msg");
+    if (!t) return;
+    t.innerText = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function openTrackModal() {
+    document.getElementById("track-modal").style.display = "flex";
+  }
+
   async function syncTableOrders() {
     try {
       const myKeys = getMyOrderKeys();
-      const tracker = document.getElementById("live-tracker-area");
+      const floatBtn = document.getElementById("floating-track-btn");
+      const trackBody = document.getElementById("track-modal-body");
       if (myKeys.length === 0) {
-        tracker.innerHTML = "";
+        if (floatBtn) floatBtn.style.display = "none";
+        if (trackBody) trackBody.innerHTML = "";
         return;
       }
 
@@ -787,7 +900,8 @@
       const paidOrders = tableOrders.filter(o => o.status === "Paid");
 
       if (unpaidFood.length === 0 && !billReq) {
-        tracker.innerHTML = "";
+        if (floatBtn) floatBtn.style.display = "none";
+        if (trackBody) trackBody.innerHTML = "";
         let lastHandledPaidAt = 0;
         try {
           lastHandledPaidAt = Number(localStorage.getItem("db_last_paid_at")) || 0;
@@ -804,7 +918,8 @@
             localStorage.removeItem("db_active_table");
             localStorage.removeItem("db_table_ts");
           } catch (e) {}
-          document.getElementById("table-display").innerText = "🪑 Select Table";
+          const td = document.getElementById("table-display");
+          if (td) td.innerText = "🪑 Select Table";
           if (window.location.search) {
             window.history.replaceState({}, document.title, window.location.pathname);
           }
@@ -835,21 +950,31 @@
         ? `<span style="font-size:0.74rem; color:#9A742C; font-weight:700;">⏳ Bill unlocks once served</span>`
         : `<button type="button" onclick="openBillSheet()" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:5px 12px; border-radius:99px; font-size:0.76rem; font-weight:700; cursor:pointer;">🧾 Bill / Pay</button>`;
 
-      tracker.innerHTML = `
-        <div class="tracker-box">
-          <div class="tracker-top">
-            <b style="font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--navy);">Table #${esc(tableNumber)} Live Order</b>
+      if (floatBtn) floatBtn.style.display = "flex";
+      const lbl = document.getElementById("track-btn-label");
+      if (lbl) lbl.innerText = billReq ? "Bill Requested" : (anyPreparing ? "Track Order" : "Served • Bill");
+
+      const step3Done = !anyPreparing || Boolean(billReq);
+      if (trackBody) {
+        trackBody.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b style="font-family:'Cormorant Garamond',serif; font-size:1.15rem; color:var(--navy);">Table #${esc(tableNumber)}</b>
             ${statusBadge}
           </div>
-          <div style="font-size:0.82rem; color:var(--text-dark); line-height:1.45;">
+          <div class="progress-steps">
+            <div class="p-step done"><div class="p-dot">📝</div>Ordered</div>
+            <div class="p-step done"><div class="p-dot">👨‍🍳</div>Preparing</div>
+            <div class="p-step ${step3Done ? 'done' : ''}"><div class="p-dot">✅</div>Served</div>
+          </div>
+          <div style="background:#fff; padding:12px; border-radius:12px; border:1.2px solid var(--gold); font-size:0.84rem; color:var(--text-dark); line-height:1.5;">
             ${unpaidFood.map(o => `• ${esc(o.items)} <span style="color:#9A742C; font-weight:700;">(₹${Number(o.total) || 0})</span>`).join("<br>")}
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(200,162,83,0.5);">
-            <span style="font-weight:800; color:var(--navy);">Running Total: ₹${runningTotal}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px dashed rgba(200,162,83,0.5);">
+            <span style="font-weight:800; color:var(--navy); font-size:1.02rem;">Total: ₹${runningTotal}</span>
             ${billActionBtn}
           </div>
-          ${remindHTML}
-        </div>`;
+          ${remindHTML}`;
+      }
 
       window._currentUnpaidFood = unpaidFood;
       window._currentBillReq = billReq;
