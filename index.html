@@ -255,6 +255,22 @@
     .p-step.done .p-dot { background: var(--navy); color: var(--gold-light); border-color: var(--gold); }
     .p-step.done { color: var(--navy); }
 
+    /* === Floating Bill Button (Above Track Order) === */
+    .floating-bill-btn {
+      position: fixed; right: 14px; bottom: 68px; z-index: 95;
+      background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%);
+      color: var(--navy); border: 2px solid #FFF2CC;
+      padding: 10px 16px; border-radius: 99px; font-weight: 800; font-size: 0.82rem;
+      box-shadow: 0 8px 20px rgba(184,142,61,0.38); cursor: pointer;
+      display: none; align-items: center; gap: 6px;
+      transition: transform 0.15s ease, opacity 0.25s ease;
+    }
+    .floating-bill-btn:active { transform: scale(0.94); }
+    .floating-bill-btn.locked {
+      background: #E5E7EB; color: #6B7280; border-color: #D1D5DB;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
     /* === Slide-up Toast === */
     #toast-msg {
       position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(16px);
@@ -289,7 +305,10 @@
   </div>
 
   <div id="toast-msg"></div>
-
+  <button type="button" id="floating-bill-btn" class="floating-bill-btn locked" onclick="onFloatingBillClick()">
+    <span id="bill-btn-label">🔒 Bill</span>
+  </button>
+  
   <button type="button" id="floating-track-btn" class="floating-track-btn" onclick="openTrackModal()">
     <span class="track-pulse"></span>
     <span id="track-btn-label">Track Order</span>
@@ -862,14 +881,26 @@
   function openTrackModal() {
     document.getElementById("track-modal").style.display = "flex";
   }
-
+  
+  function onFloatingBillClick() {
+    const food = window._currentUnpaidFood || [];
+    const anyPreparing = food.some(o => o.status === "Pending");
+    if (anyPreparing) {
+      showToast("⏳ Bill unlocks once all items are served!");
+      return;
+    }
+    openBillSheet();
+  }
+  
   async function syncTableOrders() {
     try {
       const myKeys = getMyOrderKeys();
       const floatBtn = document.getElementById("floating-track-btn");
+      const floatBillBtn = document.getElementById("floating-bill-btn");
       const trackBody = document.getElementById("track-modal-body");
       if (myKeys.length === 0) {
         if (floatBtn) floatBtn.style.display = "none";
+        if (floatBillBtn) floatBillBtn.style.display = "none";
         if (trackBody) trackBody.innerHTML = "";
         return;
       }
@@ -901,6 +932,7 @@
 
       if (unpaidFood.length === 0 && !billReq) {
         if (floatBtn) floatBtn.style.display = "none";
+        if (floatBillBtn) floatBillBtn.style.display = "none";
         if (trackBody) trackBody.innerHTML = "";
         let lastHandledPaidAt = 0;
         try {
@@ -951,6 +983,18 @@
         : `<button type="button" onclick="openBillSheet()" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:5px 12px; border-radius:99px; font-size:0.76rem; font-weight:700; cursor:pointer;">🧾 Bill / Pay</button>`;
 
       if (floatBtn) floatBtn.style.display = "flex";
+          
+if (floatBillBtn) {
+        floatBillBtn.style.display = "flex";
+        if (anyPreparing) {
+          floatBillBtn.classList.add("locked");
+          floatBillBtn.innerHTML = "🔒 Bill (Locked)";
+        } else {
+          floatBillBtn.classList.remove("locked");
+          floatBillBtn.innerHTML = billReq ? "🔔 Bill Sent" : "🧾 Request Bill";
+        }
+      }
+      
       const lbl = document.getElementById("track-btn-label");
       if (lbl) lbl.innerText = billReq ? "Bill Requested" : (anyPreparing ? "Track Order" : "Served • Bill");
 
