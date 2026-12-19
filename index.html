@@ -187,7 +187,7 @@
     }
       /* === Animated Royal Branding === */
     .hero-header {
-      padding: 68px 24px 26px;
+      padding: 78px 24px 18px;
       position: relative;
       overflow: hidden;
       text-align: center;
@@ -209,17 +209,59 @@
     }
     .hero-header h1 {
       font-family: 'Cormorant Garamond', serif !important;
+      font-size: 2.15rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 2.5px !important;
+      text-transform: uppercase;
+      line-height: 1.08 !important;
+      margin-bottom: 2px;
+      background: linear-gradient(90deg, #E2C685 0%, #FFF7DC 45%, #C8A253 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShimmer 3.5s linear infinite;
+    }
+    .hero-sub {
+      font-size: 0.7rem !important;
+      letter-spacing: 1.2px !important;
+      padding: 0 22px;
+      animation: fadeUp 0.8s ease forwards;
+    }
+    .hero-welcome-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 6px; padding: 4px 12px; border-radius: 99px;
+      background: rgba(200,162,83,0.12);
+      border: 1px solid rgba(226,198,133,0.45);
+      font-size: 0.72rem; color: #FDE68A; font-weight: 600; letter-spacing: 0.3px;
+    }
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      opacity: 1;
+    }
+    .hero-header > *:not(.hero-bg-img) {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-header h1 {
+      font-family: 'Cormorant Garamond', serif !important;
       font-size: 2.35rem !important; font-weight: 700 !important;
       letter-spacing: 3px !important; text-transform: uppercase;
       line-height: 1.08 !important;
     }
-    .hero-welcome-box {
-      display: inline-flex; align-items: center; gap: 6px;
-      margin-top: 8px; padding: 5px 14px; border-radius: 99px;
+      .hero-welcome-box {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 4px; padding: 3px 10px; border-radius: 99px;
       background: rgba(200,162,83,0.12);
       border: 1px solid rgba(226,198,133,0.45);
-      font-size: 0.78rem; color: #FDE68A; font-weight: 600; letter-spacing: 0.3px;
+      font-size: 0.62rem !important; color: #FDE68A; font-weight: 600; letter-spacing: 0.2px;
+      white-space: nowrap;
     }
+    
     .hero-header h1 {
       font-size: 2.9rem; letter-spacing: 0.6px;
       background: linear-gradient(90deg, #E2C685 0%, #FFF7DC 45%, #C8A253 100%);
@@ -377,7 +419,7 @@
     <h1>DESI BITES</h1>
     <div class="hero-sub">Royal Indian Vegetarian Dining • Pure Vegetarian</div>
     <div class="hero-divider"></div>
-    <div class="hero-welcome-box">✨ Welcome to a Royal Dining Experience 🙏</div>
+    <div class="hero-welcome-box">✨ Welcome to Royal Dining 🙏</div>
   </div>
 
   <div class="sticky-controls">
