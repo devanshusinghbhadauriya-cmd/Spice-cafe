@@ -251,8 +251,7 @@
         <div id="print-receipt-zone" class="thermal-slip"></div>
         <div style="display:flex; gap:8px;">
           <button type="button" id="bm-back-btn" onclick="backToBillEdit()" style="flex:1; padding:10px; border-radius:99px; border:1.5px solid var(--navy); background:#fff; color:var(--navy); font-weight:700; cursor:pointer;">← Edit</button>
-          <button type="button" onclick="sendBillOnWhatsApp()" style="flex:1.4; padding:10px; border-radius:99px; border:1.5px solid #16A34A; background:#DCFCE7; color:#15803D; font-weight:800; cursor:pointer;">📲 WhatsApp</button>
-          <button type="button" onclick="printAndCloseBillPopup()" style="flex:1.6; padding:10px; border-radius:99px; border:1.5px solid var(--gold); background:var(--navy); color:var(--gold-light); font-weight:700; cursor:pointer;">🖨️ Print</button>
+          <button type="button" onclick="printBillOnly()" style="flex:1.6; padding:10px; border-radius:99px; border:1.5px solid var(--gold); background:var(--navy); color:var(--gold-light); font-weight:700; cursor:pointer;">🖨️ Print</button>
         </div>
       </div>
     </div>
@@ -786,11 +785,12 @@ function formatDailyBillNo(seq) {
               <div style="background:#FEF3C7; border:1.5px solid #F59E0B; color:#92400E; padding:8px 10px; border-radius:10px; font-size:0.8rem; font-weight:800; text-align:center; margin-bottom:8px;">
                 🧾 Bill #${d.billNo} Printed • Awaiting ₹${d.calc.grandTotal} (${d.payMode}) Payment
               </div>
-              <div style="display:flex; gap:8px;">
-                <button type="button" onclick="openBillGenerator('${safeKey}')" style="flex:1; background:#fff; color:var(--navy); border:1.5px solid var(--navy); padding:9px 10px; border-radius:99px; font-weight:700; font-size:0.82rem; cursor:pointer;">🖨️ Reprint / Edit</button>
-                <button type="button" id="settle-btn-${safeKey}" class="btn-gold" style="flex:2;" onclick="settlePrintedBill('${safeKey}')">✓ Payment Received & Close Table</button>
-              </div>`;
-          } else if (hasBillReq) {
+              <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button type="button" onclick="openBillGenerator('${safeKey}')" style="flex:1; background:#fff; color:var(--navy); border:1.5px solid var(--navy); padding:9px 10px; border-radius:99px; font-weight:700; font-size:0.8rem; cursor:pointer;">🖨️ Reprint / Edit</button>
+                <button type="button" onclick="sendSessionBillWhatsApp('${safeKey}')" style="flex:1; background:#DCFCE7; color:#15803D; border:1.5px solid #16A34A; padding:9px 10px; border-radius:99px; font-weight:800; font-size:0.8rem; cursor:pointer;">📲 WhatsApp Bill</button>
+              </div>
+              <button type="button" id="settle-btn-${safeKey}" class="btn-gold" onclick="settlePrintedBill('${safeKey}')">✓ Payment Received & Close Table</button>`;
+          }else if (hasBillReq) {
             actionArea = `${modePrefBadge}<button type="button" class="btn-gold" onclick="openBillGenerator('${safeKey}')">🧾 Generate & Print Bill for Table #${t.table}</button>`;
           }
           return `
@@ -959,11 +959,7 @@ function formatDailyBillNo(seq) {
     }
   }
 
-  function printAndCloseBillPopup() {
-    window.onafterprint = function() {
-      window.onafterprint = null;
-      closeBillGenModal();
-    };
+  function printBillOnly() {
     window.print();
   }
 
@@ -975,35 +971,36 @@ function formatDailyBillNo(seq) {
   function closeBillGenModal() {
     document.getElementById("bill-gen-modal").style.display = "none";
   }
-  function sendBillOnWhatsApp() {
+    function sendSessionBillWhatsApp(sKey) {
     if (!authToken) return alert("⚠️ Please login first!");
-    if (!activeBillSession) return;
+    const sess = pendingSessionsMap[sKey];
+    if (!sess || !sess.billDraft) return alert("⚠️ Pehle bill generate karein!");
 
-    const rawPhone = String(activeBillSession.guestPhone || "").replace(/\D/g, "");
+    const rawPhone = String(sess.guestPhone || "").replace(/\D/g, "");
     if (rawPhone.length !== 10) {
       return alert("⚠️ Guest ka 10-digit WhatsApp number save nahi hai.");
     }
 
-    const c = activeBillSession.calc || { sub: 0, gstPct: 0, gstAmt: 0, packAmt: 0, extraAmt: 0, grandTotal: 0 };
+    const d = sess.billDraft;
+    const c = d.calc || { sub: 0, gstPct: 0, gstAmt: 0, packAmt: 0, extraAmt: 0, grandTotal: 0 };
     const cleanRest = String(billConfig.restName || "Desi Bites").replace(/[*_~`]/g, "").trim();
-    const itemsTxt = (activeBillSession.itemsList || [])
+    const itemsTxt = (sess.itemsList || [])
       .map(i => `• ${String(i.text || "").replace(/[*_~`]/g, "")} - ₹${Number(i.price) || 0}`)
       .join("\n");
 
     const msg =
 `*${cleanRest.toUpperCase()}*
-Bill: #${activeBillSession.billNo} | Table #${activeBillSession.table}
+Bill: #${d.billNo} | Table #${sess.table}
 --------------------------
 ${itemsTxt}
 --------------------------
 Subtotal: ₹${c.sub}${c.gstAmt > 0 ? `\nGST (${c.gstPct}%): ₹${c.gstAmt}` : ""}${c.packAmt > 0 ? `\nPackaging: ₹${c.packAmt}` : ""}${c.extraAmt > 0 ? `\nExtra: ₹${c.extraAmt}` : ""}
-*GRAND TOTAL: ₹${c.grandTotal}* (${activeBillSession.payMode})
+*GRAND TOTAL: ₹${c.grandTotal}* (${d.payMode})
 
 Thank you for dining with us! 🙏`;
 
     window.open(`https://wa.me/91${rawPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   }
-  
   async function settlePrintedBill(sKey) {
     const sess = pendingSessionsMap[sKey];
     if (!sess || !sess.billDraft) return;
