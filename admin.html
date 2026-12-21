@@ -1296,9 +1296,14 @@ function formatDailyBillNo(seq) {
     return { verifiedTotal, tampered };
   }
 
-  function openBillGenerator(sKey) {
+  async function openBillGenerator(sKey) {
     const sess = pendingSessionsMap[sKey];
     if (!sess) return;
+    try {
+      const cfgRes = await fetch(`${DB_URL}/settings/billConfig.json`);
+      const latestCfg = await cfgRes.json();
+      if (latestCfg) billConfig = { ...billConfig, ...latestCfg };
+    } catch (e) {}
     const check = verifyItemsAgainstMenu(sess.itemsList);
     sess.foodTotal = check.verifiedTotal;
 
@@ -2092,10 +2097,14 @@ Thank you for dining with us! 🙏`;
     const rowsMap = {};
     const rowsList = [];
 
+    const openVisitMap = {};
+
     foodOrders.forEach(o => {
       const dObj = new Date(o.createdAt);
       const dateStr = dObj.toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const timeStr = o.time || dObj.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      const timeStr = dObj.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).toUpperCase();
+      const cleanPhone = String(o.guestPhone || "").replace(/\D/g, "");
+      const phoneExcel = cleanPhone ? `="${cleanPhone}"` : "";
 
       if (o.billId) {
         if (!rowsMap[o.billId]) {
@@ -2105,7 +2114,7 @@ Thank you for dining with us! 🙏`;
             billNo: o.billNo || "",
             table: o.table || "",
             guestName: o.guestName || "Guest",
-            phone: o.guestPhone || "",
+            phone: phoneExcel,
             items: [],
             foodSub: 0,
             gstPct: Number(o.gstPct) || 0,
@@ -2113,7 +2122,7 @@ Thank you for dining with us! 🙏`;
             packAmt: Number(o.packAmt) || 0,
             extraAmt: Number(o.extraAmt) || 0,
             grandTotal: Number(o.finalCollected) || 0,
-            payMode: o.payMode || "Cash",
+            payMode: o.payMode || "Unknown",
             status: "Paid"
           };
           rowsMap[o.billId] = r;
@@ -2123,23 +2132,36 @@ Thank you for dining with us! 🙏`;
         rowsMap[o.billId].foodSub += (Number(o.total) || 0);
         if (!o.finalCollected) rowsMap[o.billId].grandTotal += (Number(o.total) || 0);
       } else {
-        rowsList.push({
-          date: dateStr,
-          time: timeStr,
-          billNo: "UNSETTLED",
-          table: o.table || "",
-          guestName: o.guestName || "Guest",
-          phone: o.guestPhone || "",
-          items: [o.items || ""],
-          foodSub: Number(o.total) || 0,
-          gstPct: 0,
-          gstAmt: 0,
-          packAmt: 0,
-          extraAmt: 0,
-          grandTotal: Number(o.total) || 0,
-          payMode: o.payMode || "-",
-          status: o.status || "Pending"
-        });
+        const vKey = `${cleanPhone || (o.guestName || "walkin").trim().toLowerCase()}_T${o.table}_${o.status || "Pending"}`;
+        const prev = openVisitMap[vKey];
+        if (prev && (o.createdAt - prev.lastTs <= TWO_HOURS_MS)) {
+          prev.items.push(o.items || "");
+          prev.foodSub += (Number(o.total) || 0);
+          prev.grandTotal += (Number(o.total) || 0);
+          prev.lastTs = o.createdAt;
+          prev.time = timeStr;
+        } else {
+          const r = {
+            date: dateStr,
+            time: timeStr,
+            billNo: "UNSETTLED",
+            table: o.table || "",
+            guestName: o.guestName || "Guest",
+            phone: phoneExcel,
+            items: [o.items || ""],
+            foodSub: Number(o.total) || 0,
+            gstPct: 0,
+            gstAmt: 0,
+            packAmt: 0,
+            extraAmt: 0,
+            grandTotal: Number(o.total) || 0,
+            payMode: o.payMode || "Unknown",
+            status: o.status || "Pending",
+            lastTs: o.createdAt
+          };
+          openVisitMap[vKey] = r;
+          rowsList.push(r);
+        }
       }
     });
 
@@ -2149,25 +2171,28 @@ Thank you for dining with us! 🙏`;
       "Packaging (Rs)", "Extra (Rs)", "Grand Total (Rs)", "Payment Mode", "Status"
     ];
 
-    let totalSales = 0, onlineSales = 0, cashSales = 0;
+    let paidTotal = 0, onlineSales = 0, cashSales = 0, unknownModeSales = 0, pendingSales = 0;
     const csvLines = [headers.map(csvCell).join(",")];
 
     rowsList.forEach(r => {
-      totalSales += r.grandTotal;
       if (r.status === "Paid") {
+        paidTotal += r.grandTotal;
         if (r.payMode === "Online") onlineSales += r.grandTotal;
-        else cashSales += r.grandTotal;
+        else if (r.payMode === "Cash") cashSales += r.grandTotal;
+        else unknownModeSales += r.grandTotal;
+      } else {
+        pendingSales += r.grandTotal;
       }
       csvLines.push([
         r.date, r.time, r.billNo, r.table, r.guestName, r.phone,
-        r.items.join(" | "), r.foodSub, r.gstPct, r.gstAmt,
+        r.items.join(", "), r.foodSub, r.gstPct, r.gstAmt,
         r.packAmt, r.extraAmt, r.grandTotal, r.payMode, r.status
       ].map(csvCell).join(","));
     });
 
-    // Summary row at bottom
     csvLines.push("");
-    csvLines.push(["SUMMARY", `Bills: ${rowsList.length}`, "", "", "", "", "", "", "", "", "", "TOTAL SALES", totalSales, `Online: ${onlineSales}`, `Cash: ${cashSales}`].map(csvCell).join(","));
+    csvLines.push(["SUMMARY", `Visits/Bills: ${rowsList.length}`, "", "", "", "", "", "", "", "", "", "PAID TOTAL", paidTotal, `Online: ${onlineSales}`, `Cash: ${cashSales}`].map(csvCell).join(","));
+    csvLines.push(["", "", "", "", "", "", "", "", "", "", "", "UNASSIGNED MODE", unknownModeSales, "PENDING", pendingSales].map(csvCell).join(","));
 
     // \uFEFF adds UTF-8 BOM so Excel opens text & columns cleanly
     const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
