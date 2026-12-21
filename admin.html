@@ -692,21 +692,19 @@ input::placeholder {
     </div>
 
     <div class="container" id="sec-menu" style="display:none;">
-      <div class="card">
-        <div class="section-title">Manage Food Categories</div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <input type="text" id="new-cat-name" placeholder="New Category (e.g. Thali, Mocktails)" style="margin:0;" />
-          <button type="button" onclick="addCategory()" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:0 16px; border-radius:10px; font-weight:700; white-space:nowrap;">+ Add</button>
-        </div>
-        <div id="cat-chips-box"></div>
-      </div>
-
+    
       <div class="card">
         <div class="section-title">+ Add New Dish</div>
         <input type="text" id="add-name" placeholder="1. Dish Name * (e.g. Paneer Tikka)" />
         <input type="text" id="add-desc" placeholder="2. Short Description * (Ingredients & taste)" />
         <div style="font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:6px;">Select Category:</div>
         <div class="cat-select-grid" id="add-cat-pills"></div>
+                <div id="inline-cat-box" style="display:none; gap:6px; margin:-4px 0 12px 0;">
+          <input type="text" id="new-cat-name" placeholder="New Category Name (e.g. Mocktails)" style="margin:0;" />
+          <button type="button" onclick="addCategory()" style="background:var(--gold); color:var(--navy); border:none; padding:0 16px; border-radius:10px; font-weight:800; white-space:nowrap; cursor:pointer;">Add</button>
+          <button type="button" onclick="toggleInlineCatBox()" style="background:#334155; color:#F8FAFC; border:none; padding:0 12px; border-radius:10px; font-weight:700; cursor:pointer;">✕</button>
+        </div>
+        
         <input type="number" id="add-price" placeholder="3. Price in ₹ * (e.g. 250)" />
         <button type="button" id="new-best-btn" class="best-toggle-btn" onclick="toggleNewDishBest()">☆ Mark as Bestseller: OFF</button>
         <div style="font-size:0.78rem; font-weight:700; color:var(--navy); margin-bottom:4px;">4. Upload Dish Photo * (Required):</div>
@@ -1554,10 +1552,27 @@ Thank you for dining with us! 🙏`;
     btn.innerText = newDishIsBest ? "★ Bestseller: ON" : "☆ Mark as Bestseller: OFF";
   }
 
+  function toggleInlineCatBox() {
+    const box = document.getElementById("inline-cat-box");
+    if (!box) return;
+    const isHidden = (box.style.display === "none" || !box.style.display);
+    box.style.display = isHidden ? "flex" : "none";
+    if (isHidden) {
+      const inp = document.getElementById("new-cat-name");
+      if (inp) inp.focus();
+    }
+  }
+
   function renderCategoryUI() {
-    const chips = document.getElementById("cat-chips-box"), pillsBox = document.getElementById("add-cat-pills"), filterBar = document.getElementById("admin-cat-filter-bar");
-    if (chips) chips.innerHTML = categoriesList.map((c, idx) => `<span class="cat-chip">${esc(c)} <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span></span>`).join("");
-    if (pillsBox) pillsBox.innerHTML = categoriesList.map(c => `<button type="button" class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" onclick="selectNewDishCat(this.innerText)">${esc(c)}</button>`).join("");
+    const pillsBox = document.getElementById("add-cat-pills"), filterBar = document.getElementById("admin-cat-filter-bar");
+    if (pillsBox) {
+      let pillsHTML = categoriesList.map((c, idx) => {
+        const safe = esc(String(c).replace(/'/g, "\\'"));
+        return `<span class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;" onclick="selectNewDishCat('${safe}')">${esc(c)} <span onclick="event.stopPropagation(); deleteCategory(${idx})" title="Remove" style="color:#dc2626; font-weight:900; font-size:0.95rem; line-height:1;">×</span></span>`;
+      }).join("");
+      pillsHTML += `<button type="button" class="cat-pick-pill" style="background:linear-gradient(135deg,#E2C685,#B88E3D); color:#0B192C; border-color:#FFF2CC; font-weight:800;" onclick="toggleInlineCatBox()">+ Add Category</button>`;
+      pillsBox.innerHTML = pillsHTML;
+    }
     if (filterBar) {
       const totalCount = Object.keys(menuData).length, bestCount = Object.values(menuData).filter(d => d && d.isBestseller).length;
       let html = `<button type="button" class="filter-pill ${selectedAdminFilter === 'ALL' ? 'active' : ''}" onclick="setAdminFilter('ALL')">All (${totalCount})</button>`;
@@ -1576,7 +1591,11 @@ Thank you for dining with us! 🙏`;
     if (categoriesList.some(c => c.toLowerCase() === val.toLowerCase())) return alert("Category already exists!");
     categoriesList.push(val);
     await fetch(`${DB_URL}/categories.json`, { method: "PUT", body: JSON.stringify(categoriesList) });
-    inp.value = ""; selectedNewCat = val; renderCategoryUI(); alert("Category added!");
+    inp.value = "";
+    selectedNewCat = val;
+    document.getElementById("inline-cat-box").style.display = "none";
+    renderCategoryUI();
+    alert("Category added!");
   }
 
   async function deleteCategory(idx) {
