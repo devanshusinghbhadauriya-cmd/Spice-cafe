@@ -174,6 +174,358 @@
         padding: 4px !important; border: none !important; background: #fff !important;
       }
     }
+    /* === 1. Dark Royal Navy & Gold Theme (Customer Side Match) === */
+body {
+  background: #0B192C !important;
+  color: #F8F3E6 !important;
+}
+.tabs {
+  background: #0F213B !important;
+  border-bottom: 1.5px solid rgba(200,162,83,0.45) !important;
+}
+.tab-btn, .hist-pill, .filter-pill, .mode-pill {
+  background: #132743 !important;
+  color: #E2C685 !important;
+  border-color: rgba(200,162,83,0.6) !important;
+}
+.tab-btn.active, .hist-pill.active, .filter-pill.active, .mode-pill.active {
+  background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%) !important;
+  color: #0B192C !important;
+  border-color: #FFF2CC !important;
+}
+.card {
+  background: linear-gradient(145deg, #132743, #0F213B) !important;
+  border: 1.4px solid rgba(200,162,83,0.55) !important;
+  color: #F8F3E6 !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
+}
+.section-title {
+  color: #E2C685 !important;
+}
+.order-body {
+  background: rgba(11,25,44,0.65) !important;
+  color: #F8F3E6 !important;
+  border-color: rgba(200,162,83,0.4) !important;
+}
+input {
+  background: #132743 !important;
+  color: #F8F3E6 !important;
+  border-color: rgba(200,162,83,0.7) !important;
+}
+input::placeholder {
+  color: #B8C4D4 !important;
+}
+/* Popups aur Cards ke andar ka text readable rakhne ke liye */
+.pin-card {
+  background: #132743 !important;
+  color: #F8F3E6 !important;
+}
+.pin-card h1 {
+  color: #E2C685 !important;
+}
+.card b, .card .table-tag {
+  color: #FFF7DC;
+}
+.cat-select-grid, .cat-chip {
+  background: #0F213B !important;
+  color: #E2C685 !important;
+}
+/* Golden Bill Request Card dark theme mein bhi standout kare */
+.bill-golden-card {
+  background: linear-gradient(135deg, #2A220F 0%, #172A45 100%) !important;
+  border: 2px solid #E2C685 !important;
+  color: #FFF7DC !important;
+}
+/* Rush order card red alert sharp rahe */
+.rush-order-card {
+  background: #450A0A !important;
+  border: 2px solid #EF4444 !important;
+}
+/* Print hone wala thermal bill hamesha white/black hi rahe */
+.thermal-slip {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+/* === 2. Auto Desktop / Laptop Full-Width Layout === */
+@media (min-width: 900px) {
+  /* Bada Header */
+  .admin-header {
+    padding: 28px 32px !important;
+  }
+  .admin-header h1 {
+    font-size: 3.6rem !important;
+  }
+  .admin-header p {
+    font-size: 1.05rem !important;
+    letter-spacing: 2.5px !important;
+    margin-top: 4px;
+  }
+
+  /* Poori choudai (Full-Width) Tabs / Category Bar */
+  .tabs {
+    width: 100% !important;
+    padding: 14px 28px !important;
+    gap: 14px !important;
+    justify-content: stretch !important;
+  }
+  .tabs .tab-btn {
+    flex: 1 !important;
+    text-align: center !important;
+    padding: 14px 22px !important;
+    font-size: 1.25rem !important;
+    border-radius: 14px !important;
+  }
+  .badge-pill {
+    font-size: 0.9rem !important;
+    padding: 2px 10px !important;
+  }
+
+  /* Full-Width Container & Bade Order Cards (Single Column) */
+  .container {
+    max-width: 100% !important;
+    padding: 24px 36px !important;
+  }
+  .section-title {
+    font-size: 1.85rem !important;
+    margin-bottom: 16px !important;
+  }
+  #orders-container,
+  #pending-pay-container,
+  #menu-admin-list,
+  #feedback-list,
+  #customers-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+  }
+  .card,
+  .bill-golden-card {
+    width: 100% !important;
+    padding: 22px 26px !important;
+    border-radius: 18px !important;
+    margin-bottom: 0 !important;
+  }
+  .table-tag {
+    font-size: 1.25rem !important;
+    padding: 6px 18px !important;
+  }
+  .order-meta {
+    font-size: 1.15rem !important;
+  }
+  .order-body {
+    font-size: 1.15rem !important;
+    padding: 14px 18px !important;
+  }
+  .btn-gold,
+  .btn-royal {
+    font-size: 1.25rem !important;
+    padding: 14px 22px !important;
+  }
+  .summary-strip {
+    max-width: 100% !important;
+    padding: 18px 24px !important;
+  }
+}
+/* === 3. Dark Mode Text Visibility Fix (Cards, Menu, History, Guests) === */
+.card b,
+.card strong,
+.card div[style*="color:var(--navy)"],
+.card span[style*="color:var(--navy)"],
+.card b[style*="color:var(--navy)"],
+#menu-admin-list .card div[style*="Cormorant Garamond"] {
+  color: #FFF7DC !important;
+}
+.card div[style*="color:var(--text-dark)"],
+.card span[style*="color:var(--text-dark)"] {
+  color: #F8F3E6 !important;
+}
+.card div[style*="color:var(--text-muted)"],
+.card span[style*="color:var(--text-muted)"],
+.card div[style*="color:#5C6470"] {
+  color: #CBD5E1 !important;
+}
+.card label[style*="color:var(--navy)"] {
+  color: #E2C685 !important;
+}
+/* White Photo button text dark hi rahe taaki dikhe */
+#menu-admin-list label[style*="background:#fff"] {
+  background: #132743 !important;
+  color: #E2C685 !important;
+  border-color: rgba(200,162,83,0.75) !important;
+}
+/* Reprint / Delete chhote white buttons readable */
+.card button[style*="background:#fff"] {
+  background: #132743 !important;
+  color: #E2C685 !important;
+  border-color: rgba(200,162,83,0.75) !important;
+}
+.card button[style*="background:#eee"] {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+}
+/* Add Dish & Category inputs ke upar ke labels */
+#sec-menu label,
+#sec-menu div[style*="color:var(--navy)"] {
+  color: #E2C685 !important;
+}
+/* === 4. Menu Cards Explicit Dark Mode Fix === */
+#menu-admin-list .card,
+#menu-admin-list .card * {
+  color: #F8F3E6;
+}
+#menu-admin-list .dish-edit-row > div > div:first-child {
+  color: #FFF7DC !important;
+  font-size: 1.3rem !important;
+}
+#menu-admin-list .dish-edit-row > div > div:first-child > div {
+  color: #CBD5E1 !important;
+}
+#menu-admin-list input[type="number"] {
+  background: #0B192C !important;
+  color: #FFF7DC !important;
+  border: 1.5px solid #C8A253 !important;
+}
+#menu-admin-list button[onclick^="saveDish"] {
+  background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%) !important;
+  color: #0B192C !important;
+  border: none !important;
+}
+#menu-admin-list label {
+  background: #132743 !important;
+  color: #E2C685 !important;
+  border: 1.2px solid rgba(200,162,83,0.8) !important;
+}
+#menu-admin-list button[onclick^="removeDish"] {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+}
+#menu-admin-list .bestseller-badge {
+  color: #92400E !important;
+}
+/* === 5. Desktop Menu Cards Large & Clean Alignment === */
+@media (min-width: 900px) {
+  #menu-admin-list .dish-edit-row {
+    gap: 24px !important;
+    align-items: center !important;
+  }
+  #menu-admin-list .dish-thumb {
+    width: 110px !important;
+    height: 110px !important;
+    border-radius: 14px !important;
+    border-width: 2px !important;
+  }
+  #menu-admin-list .dish-edit-row > div > div:first-child {
+    font-size: 1.75rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 4px !important;
+  }
+  #menu-admin-list .dish-edit-row > div > div:first-child > div {
+    font-size: 1rem !important;
+    margin-top: 4px !important;
+  }
+  #menu-admin-list input[type="number"] {
+    width: 110px !important;
+    font-size: 1.15rem !important;
+    padding: 10px 14px !important;
+    font-weight: 700 !important;
+  }
+  #menu-admin-list button[onclick^="saveDish"],
+  #menu-admin-list label {
+    font-size: 1rem !important;
+    padding: 10px 18px !important;
+    border-radius: 10px !important;
+  }
+  #menu-admin-list .stock-bar {
+    margin-top: 16px !important;
+    padding-top: 14px !important;
+    gap: 12px !important;
+  }
+  #menu-admin-list .stock-bar button {
+    font-size: 0.95rem !important;
+    padding: 8px 18px !important;
+  }
+}
+/* === 6. Bill Generator Modal Center, Large & Black Text Fix === */
+#bill-gen-modal {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+}
+#bill-gen-modal > .card {
+  margin: 0 !important;
+  padding: 26px 28px !important;
+}
+
+/* White/Cream Box ke andar SAARA text DARK BLACK rakho */
+#bm-step-input > div:first-child,
+#bm-step-input > div:first-child * {
+  color: #162235 !important;
+}
+#bm-bill-no {
+  color: #9A742C !important;
+}
+#bm-tax-ids {
+  color: #475569 !important;
+}
+#bm-step-input > div:first-child {
+  background: #FCF9F2 !important;
+  border: 1.5px solid #C8A253 !important;
+  padding: 14px 16px !important;
+}
+
+/* Desktop par Bill Modal bada & readable */
+@media (min-width: 900px) {
+  #bill-gen-modal > .card {
+    max-width: 620px !important;
+    width: 95% !important;
+    max-height: 92vh !important;
+  }
+  #bm-title {
+    font-size: 2rem !important;
+  }
+  #bm-step-input > div:first-child {
+    font-size: 1.1rem !important;
+    line-height: 1.65 !important;
+  }
+  #bm-tax-ids {
+    font-size: 0.92rem !important;
+  }
+  #bm-step-input label {
+    font-size: 0.95rem !important;
+  }
+  #bm-step-input input[type="number"] {
+    font-size: 1.15rem !important;
+    padding: 12px 14px !important;
+  }
+  #bm-step-input .mode-pill {
+    font-size: 1.1rem !important;
+    padding: 12px !important;
+  }
+  #bm-live-total {
+    font-size: 1.7rem !important;
+  }
+  #bill-gen-modal .btn-royal {
+    font-size: 1.35rem !important;
+    padding: 14px 20px !important;
+  }
+  /* Close 'X' button clearly dikhe */
+  #bill-gen-modal button[onclick="closeBillGenModal()"] {
+    color: #E2C685 !important;
+    font-size: 1.6rem !important;
+  }
+}
+/* === 7. Thermal Receipt Slip Pure Black Text Fix === */
+#print-receipt-zone,
+#print-receipt-zone *,
+#print-receipt-zone b,
+#print-receipt-zone strong,
+#print-receipt-zone span,
+#print-receipt-zone div {
+  color: #000000 !important;
+}
+
+
   </style>
 </head>
 <body>
@@ -302,7 +654,6 @@
       </div>
       <div id="pending-pay-container">Loading pending tables...</div>
     </div>
-
     <div class="container" id="sec-history" style="display:none;">
       <div class="section-title">Sales & Online/Cash Ledger</div>
       <div class="hist-pills">
@@ -407,7 +758,6 @@
   <script>
     const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
   const API_KEY = "AIzaSyD-_-iaM2jtcZW9XrEAUn8xc9uWf__7dKs";
-  const OWNER_EMAIL = "divyanshusinghbhadoriya9520@gmail.com";
   const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=80";
   const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
@@ -601,7 +951,6 @@ function formatDailyBillNo(seq) {
     ["history", "settings", "feedback", "customers"].forEach(s => { document.getElementById("sec-" + s).style.display = "none"; });
     if (name === "menu") { loadCategories(); loadMenu(); }
   }
-
   function openOwnerVaultUI() {
     isOwnerVaultOpen = true;
     ["orders", "pending", "menu"].forEach(t => {
@@ -628,13 +977,16 @@ function formatDailyBillNo(seq) {
     const email = (document.getElementById("owner-email-box")?.value || "").trim().toLowerCase();
     const pass = document.getElementById("master-pin-box").value;
     if (!email || !pass) return alert("⚠️ Enter both Owner Email & Password!");
-    if (email !== OWNER_EMAIL.trim().toLowerCase()) {
-      return alert("❌ Access Denied! Only Owner Email can unlock the Owner Vault.");
-    }
     const btn = document.getElementById("owner-verify-btn");
     btn.disabled = true; btn.innerText = "Verifying...";
     try {
       const data = await firebaseSignIn(email, pass);
+      const checkRes = await _origFetch(`${DB_URL}/customers.json?shallow=true&auth=${encodeURIComponent(data.idToken)}`);
+      if (!checkRes.ok) {
+        alert("❌ Access Denied! Only Owner can unlock the Owner Vault.");
+        document.getElementById("master-pin-box").value = "";
+        return;
+      }
       authToken = data.idToken;
       sessionStorage.setItem("db_id_token", data.idToken);
       document.getElementById("master-pin-modal").style.display = "none";
@@ -647,7 +999,13 @@ function formatDailyBillNo(seq) {
     }
   }
   function closeMasterModal() { document.getElementById("master-pin-modal").style.display = "none"; }
-  function lockOwnerVault() { isOwnerVaultOpen = false; showTab("orders"); }
+  function lockOwnerVault() {
+    isOwnerVaultOpen = false;
+    authToken = "";
+    authEmail = "";
+    sessionStorage.clear();
+    location.reload();
+  }
     async function loadBillSettings() {
     try {
       const res = await fetch(`${DB_URL}/settings/billConfig.json`);
@@ -740,7 +1098,7 @@ function formatDailyBillNo(seq) {
       const banner = document.getElementById("global-bill-banner");
       if (activeBillRequests.length > 0) {
         banner.style.display = "block";
-        banner.innerHTML = `🔔 ${activeBillRequests.map(t => "Table #" + t.table).join(", ")} Requested Final Bill! &nbsp;<u>Tap to Generate Bill →</u>`;
+        banner.innerHTML = `🔔 ${activeBillRequests.map(t => "Table #" + esc(t.table)).join(", ")} Requested Final Bill! &nbsp;<u>Tap to Generate Bill →</u>`;
       } else banner.style.display = "none";
 
       const ordersBox = document.getElementById("orders-container");
@@ -755,11 +1113,11 @@ function formatDailyBillNo(seq) {
             <div class="card ${isRush ? 'rush-order-card' : ''}" style="border-left: 5px solid ${isRush ? '#DC2626' : 'var(--navy)'};">
               ${rushBadge}
               <div class="order-header">
-                <span class="table-tag" style="${isRush ? 'background:#DC2626; color:#fff;' : ''}">Table #${o.table}${o.guestName ? ` • ${o.guestName}` : ''}</span>
-                <span class="order-meta" style="${isRush ? 'color:#B91C1C;' : ''}">₹${o.total} • ${o.time}</span>
+                <span class="table-tag" style="${isRush ? 'background:#DC2626; color:#fff;' : ''}">Table #${esc(o.table)}${o.guestName ? ` • ${esc(o.guestName)}` : ''}</span>
+                <span class="order-meta" style="${isRush ? 'color:#B91C1C;' : ''}">₹${o.total} • ${esc(o.time)}</span>
               </div>
-              ${o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${o.guestPhone}</div>` : ''}
-              <div class="order-body">${o.items}</div>
+              ${o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${esc(o.guestPhone)}</div>` : ''}
+              <div class="order-body">${esc(o.items)}</div>
               <button type="button" class="btn-gold" onclick="markOrderServed('${k}')">✓ Mark as Served</button>
             </div>`;
         }).join("");
@@ -796,18 +1154,17 @@ function formatDailyBillNo(seq) {
           return `
             <div class="${hasBillReq ? 'bill-golden-card' : 'card'}">
               <div class="order-header">
-                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#0B192C;' : ''}">${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${t.table} • ${t.guestName}</span>
-                <span class="order-meta">Food: ₹${t.foodTotal} • ${t.lastTime}</span>
+                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#0B192C;' : ''}">${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${esc(t.table)} • ${esc(t.guestName)}</span>
+                <span class="order-meta">Food: ₹${t.foodTotal} • ${esc(t.lastTime)}</span>
               </div>
-              ${t.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${t.guestPhone}</div>` : ''}
-              <div class="order-body">• ${t.itemsList.length > 0 ? t.itemsList.map(i => `${i.text} (₹${i.price})`).join("<br>• ") : "Items served"}</div>
+              ${t.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${esc(t.guestPhone)}</div>` : ''}
+              <div class="order-body">• ${t.itemsList.length > 0 ? t.itemsList.map(i => `${esc(i.text)} (₹${i.price})`).join("<br>• ") : "Items served"}</div>
               ${actionArea}
             </div>`;
         }).join("");
       }
 
-      if (document.getElementById("sec-history").style.display === "block") renderHistory(currentHistoryPeriod);
-    } catch (e) {}
+          } catch (e) {}
   }
 
   async function markOrderServed(key) {
@@ -909,16 +1266,16 @@ function formatDailyBillNo(seq) {
     const c = billObj.calc;
     return `
       <div style="text-align:center;">
-        <b style="font-size:14px;">${billConfig.restName.toUpperCase()}</b><br/>
-        <span style="font-size:10px;">${billConfig.restAddr || ""}</span><br/>
-        ${billConfig.gstNo ? `<span style="font-size:10px;">GSTIN: ${billConfig.gstNo}</span><br/>` : ''}
-        ${billConfig.fssaiNo ? `<span style="font-size:10px;">FSSAI: ${billConfig.fssaiNo}</span><br/>` : ''}
+        <b style="font-size:14px;">${esc((billConfig.restName || "").toUpperCase())}</b><br/>
+        <span style="font-size:10px;">${esc(billConfig.restAddr || "")}</span><br/>
+        ${billConfig.gstNo ? `<span style="font-size:10px;">GSTIN: ${esc(billConfig.gstNo)}</span><br/>` : ''}
+        ${billConfig.fssaiNo ? `<span style="font-size:10px;">FSSAI: ${esc(billConfig.fssaiNo)}</span><br/>` : ''}
       </div>
       <hr/>
-      <div class="t-row"><span>Bill: <b>#${billObj.billNo}</b></span><span>Tbl: <b>#${billObj.table}</b></span></div>
-      <div class="t-row"><span>Guest: <b>${billObj.guestName}</b></span><span>${billObj.timeStr}</span></div>
+      <div class="t-row"><span>Bill: <b>#${esc(billObj.billNo)}</b></span><span>Tbl: <b>#${esc(billObj.table)}</b></span></div>
+      <div class="t-row"><span>Guest: <b>${esc(billObj.guestName)}</b></span><span>${esc(billObj.timeStr)}</span></div>
       <hr/>
-      ${billObj.itemsList.map(i => `<div class="t-row"><span>${i.text}</span><span>₹${i.price}</span></div>`).join("")}
+      ${billObj.itemsList.map(i => `<div class="t-row"><span>${esc(i.text)}</span><span>₹${i.price}</span></div>`).join("")}
       <hr/>
       <div class="t-row"><span>Food Subtotal</span><span>₹${c.sub}</span></div>
       ${c.gstAmt > 0 ? `<div class="t-row"><span>GST (${c.gstPct}%)</span><span>₹${c.gstAmt}</span></div>` : ''}
@@ -1063,13 +1420,13 @@ Thank you for dining with us! 🙏`;
     return `
       <div class="card" style="padding:12px; margin-bottom:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px;">
-          <b style="color:var(--navy);">${s.billNo ? `#${s.billNo} • ` : ''}Table #${s.table} ${s.guestName ? `• ${s.guestName}` : ''}</b>
+          <b style="color:var(--navy);">${s.billNo ? `#${esc(s.billNo)} • ` : ''}Table #${esc(s.table)} ${s.guestName ? `• ${esc(s.guestName)}` : ''}</b>
           <span style="font-weight:800; color:#9A742C;">₹${s.total}</span>
         </div>
         ${extraNote ? `<div style="margin-bottom:4px;">${extraNote}</div>` : ''}
-        <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px; line-height:1.45;">• ${s.items.join("<br>• ")}</div>
+        <div style="font-size:0.84rem; color:var(--text-dark); margin-bottom:6px; line-height:1.45;">• ${s.items.map(item => esc(item)).join("<br>• ")}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--text-muted);">
-          <span>${dateLabel}${s.lastTime}</span>
+          <span>${dateLabel}${esc(s.lastTime)}</span>
           <div style="display:flex; gap:6px; align-items:center;">${modeBadge}${reprintBtn}</div>
         </div>
       </div>`;
@@ -1199,15 +1556,15 @@ Thank you for dining with us! 🙏`;
 
   function renderCategoryUI() {
     const chips = document.getElementById("cat-chips-box"), pillsBox = document.getElementById("add-cat-pills"), filterBar = document.getElementById("admin-cat-filter-bar");
-    if (chips) chips.innerHTML = categoriesList.map((c, idx) => `<span class="cat-chip">${c} <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span></span>`).join("");
-    if (pillsBox) pillsBox.innerHTML = categoriesList.map(c => `<button type="button" class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" onclick="selectNewDishCat(this.innerText)">${c}</button>`).join("");
+    if (chips) chips.innerHTML = categoriesList.map((c, idx) => `<span class="cat-chip">${esc(c)} <span onclick="deleteCategory(${idx})" style="color:#b91c1c; font-weight:800; cursor:pointer; margin-left:4px;">×</span></span>`).join("");
+    if (pillsBox) pillsBox.innerHTML = categoriesList.map(c => `<button type="button" class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" onclick="selectNewDishCat(this.innerText)">${esc(c)}</button>`).join("");
     if (filterBar) {
       const totalCount = Object.keys(menuData).length, bestCount = Object.values(menuData).filter(d => d && d.isBestseller).length;
       let html = `<button type="button" class="filter-pill ${selectedAdminFilter === 'ALL' ? 'active' : ''}" onclick="setAdminFilter('ALL')">All (${totalCount})</button>`;
       html += `<button type="button" class="filter-pill ${selectedAdminFilter === 'BEST' ? 'active' : ''}" onclick="setAdminFilter('BEST')">★ Bestsellers (${bestCount})</button>`;
       html += categoriesList.map(c => {
-        const count = Object.values(menuData).filter(d => d && d.cat === c).length, safe = c.replace(/'/g, "\\'");
-        return `<button type="button" class="filter-pill ${selectedAdminFilter === c ? 'active' : ''}" onclick="setAdminFilter('${safe}')">${c} (${count})</button>`;
+        const count = Object.values(menuData).filter(d => d && d.cat === c).length, safe = esc(String(c).replace(/'/g, "\\'"));
+        return `<button type="button" class="filter-pill ${selectedAdminFilter === c ? 'active' : ''}" onclick="setAdminFilter('${safe}')">${esc(c)} (${count})</button>`;
       }).join("");
       filterBar.innerHTML = html;
     }
@@ -1290,7 +1647,7 @@ Thank you for dining with us! 🙏`;
     if (keys.length === 0) { list.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No dishes found in this filter.</div>`; return; }
     list.innerHTML = keys.map(id => {
       const d = menuData[id], inStock = d.inStock !== false, isBest = Boolean(d.isBestseller);
-      return `<div class="card"><div class="dish-edit-row"><img class="dish-thumb" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" /><div style="flex:1;"><div style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:700; color:var(--navy);">${d.name} ${isBest ? '<span class="bestseller-badge">★ Bestseller</span>' : ''}<div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:0.75rem; font-weight:600; color:var(--text-muted);">${d.cat}</div></div><div style="display:flex; gap:6px; margin-top:6px; align-items:center;"><input type="number" id="p-${id}" value="${d.price}" style="margin:0; padding:6px; width:75px;" /><button type="button" onclick="saveDish('${id}')" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:6px 10px; border-radius:8px; font-weight:700;">Save ₹</button><label style="background:#fff; border:1px solid var(--gold); padding:6px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">📷 Photo<input type="file" accept="image/*" style="display:none;" onchange="changePhoto('${id}', this)" /></label></div></div></div><div class="stock-bar"><button type="button" onclick="toggleBestseller('${id}', ${!isBest})" style="background:${isBest ? '#FEF3C7' : '#F3F4F6'}; color:${isBest ? '#92400E' : '#4B5563'}; border:1px solid ${isBest ? '#F59E0B' : '#D1D5DB'}; padding:5px 10px; border-radius:99px; font-size:0.75rem; font-weight:700; cursor:pointer;">${isBest ? '★ Bestseller' : '☆ Make Bestseller'}</button><div><button type="button" onclick="toggleStock('${id}', ${!inStock})" style="background:${inStock ? '#DCFCE7' : '#FEE2E2'}; color:${inStock ? '#15803D' : '#B91C1C'}; border:none; padding:5px 11px; border-radius:99px; font-size:0.75rem; font-weight:700; margin-right:5px;">${inStock ? '● In Stock' : '● Out of Stock'}</button><button type="button" onclick="removeDish('${id}')" style="background:#eee; border:none; padding:5px 9px; border-radius:8px; font-size:0.75rem;">Delete</button></div></div></div>`;
+      return `<div class="card"><div class="dish-edit-row"><img class="dish-thumb" src="${d.img || DEFAULT_IMG}" onerror="this.src='${DEFAULT_IMG}'" /><div style="flex:1;"><div style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:700; color:var(--navy);">${esc(d.name)} ${isBest ? '<span class="bestseller-badge">★ Bestseller</span>' : ''}<div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:0.75rem; font-weight:600; color:var(--text-muted);">${esc(d.cat)}</div></div><div style="display:flex; gap:6px; margin-top:6px; align-items:center;"><input type="number" id="p-${id}" value="${d.price}" style="margin:0; padding:6px; width:75px;" /><button type="button" onclick="saveDish('${id}')" style="background:var(--navy); color:var(--gold-light); border:1px solid var(--gold); padding:6px 10px; border-radius:8px; font-weight:700;">Save ₹</button><label style="background:#fff; border:1px solid var(--gold); padding:6px 9px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">📷 Photo<input type="file" accept="image/*" style="display:none;" onchange="changePhoto('${id}', this)" /></label></div></div></div><div class="stock-bar"><button type="button" onclick="toggleBestseller('${id}', ${!isBest})" style="background:${isBest ? '#FEF3C7' : '#F3F4F6'}; color:${isBest ? '#92400E' : '#4B5563'}; border:1px solid ${isBest ? '#F59E0B' : '#D1D5DB'}; padding:5px 10px; border-radius:99px; font-size:0.75rem; font-weight:700; cursor:pointer;">${isBest ? '★ Bestseller' : '☆ Make Bestseller'}</button><div><button type="button" onclick="toggleStock('${id}', ${!inStock})" style="background:${inStock ? '#DCFCE7' : '#FEE2E2'}; color:${inStock ? '#15803D' : '#B91C1C'}; border:none; padding:5px 11px; border-radius:99px; font-size:0.75rem; font-weight:700; margin-right:5px;">${inStock ? '● In Stock' : '● Out of Stock'}</button><button type="button" onclick="removeDish('${id}')" style="background:#eee; border:none; padding:5px 9px; border-radius:8px; font-size:0.75rem;">Delete</button></div></div></div>`;
     }).join("");
   }
 
@@ -1342,7 +1699,7 @@ Thank you for dining with us! 🙏`;
     try {
       const res = await fetch(`${DB_URL}/feedbacks.json`), data = await res.json(), box = document.getElementById("feedback-list");
       if (!data) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">No complaints or private notes yet.</div>`; return; }
-      box.innerHTML = Object.keys(data).reverse().map(k => { const f = data[k]; return `<div class="card" style="border-left:4px solid #b91c1c;"><div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.85rem; margin-bottom:4px;"><span>Table #${f.table} • ${f.rating}★ Rating</span><span style="color:var(--text-muted);">${f.time}</span></div><div style="font-size:0.9rem;">"${f.note}"</div></div>`; }).join("");
+      box.innerHTML = Object.keys(data).reverse().map(k => { const f = data[k]; return `<div class="card" style="border-left:4px solid #b91c1c;"><div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.85rem; margin-bottom:4px;"><span>Table #${esc(f.table)} • ${esc(f.rating)}★ Rating</span><span style="color:var(--text-muted);">${esc(f.time)}</span></div><div style="font-size:0.9rem;">"${esc(f.note)}"</div></div>`; }).join("");
     } catch (e) {}
   }
   let savedCustomersCache = {};
@@ -1379,7 +1736,7 @@ Thank you for dining with us! 🙏`;
       }
       box.innerHTML = keys.map(k => {
         const c = savedCustomersCache[k];
-        return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><b>👤 ${c.name || 'Guest'} — 📱 ${c.phone}</b><span style="font-size:0.8rem; color:var(--text-muted);">${c.date || ''}</span></div>`;
+        return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><b>👤 ${esc(c.name || 'Guest')} — 📱 ${esc(c.phone)}</b><span style="font-size:0.8rem; color:var(--text-muted);">${esc(c.date || '')}</span></div>`;
       }).join("");
       return;
     }
@@ -1424,7 +1781,7 @@ Thank you for dining with us! 🙏`;
         if (o.billId && o.finalCollected) {
           lastVisit.spend = Number(o.finalCollected);
         } else {
-          lastVisit.spend += (Number(o.total) || 0);
+          lastVisit.spend+= (Number(o.total) || 0);
         }
       } else {
         const initialSpend = (o.billId && o.finalCollected) ? Number(o.finalCollected) : (Number(o.total) || 0);
@@ -1471,8 +1828,8 @@ Thank you for dining with us! 🙏`;
         <div class="card" style="border-left:4px solid var(--gold); cursor:pointer;" onclick="toggleHistGroup('${detailId}')">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <div>
-              <b style="color:var(--navy); font-size:0.98rem;">👤 ${g.name}</b>
-              <div style="font-size:0.78rem; color:var(--text-muted);">📱 ${g.phone} • <span style="color:#15803D; font-weight:800;">${g.visits.length} Visits</span> ▼</div>
+              <b style="color:var(--navy); font-size:0.98rem;">👤 ${esc(g.name)}</b>
+              <div style="font-size:0.78rem; color:var(--text-muted);">📱 ${esc(g.phone)} • <span style="color:#15803D; font-weight:800;">${g.visits.length} Visits</span> ▼</div>
             </div>
             <div style="text-align:right;">
               <div style="font-weight:800; font-size:1.05rem; color:#9A742C;">₹${g.totalSpend}</div>
