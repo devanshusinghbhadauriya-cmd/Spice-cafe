@@ -409,6 +409,17 @@
       z-index: 400; opacity: 0; pointer-events: none; transition: all 0.25s ease; white-space: nowrap;
     }
     #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* === Shift Floating Buttons Up When Cart Bar Is Visible === */
+    .floating-track-btn,
+    .floating-bill-btn,
+    .floating-bell-btn {
+      transition: bottom 0.25s ease, transform 0.15s ease, opacity 0.25s ease;
+    }
+    body.cart-open .floating-track-btn { bottom: 86px !important; }
+    body.cart-open .floating-bill-btn  { bottom: 136px !important; }
+    body.cart-open .floating-bell-btn  { bottom: 86px !important; }
+    body.cart-open #toast-msg          { bottom: 188px !important; }
   </style>
 
 </head>
@@ -472,8 +483,11 @@
     <div class="center-card">
       <h2 style="font-family:'Cormorant Garamond',serif; color:var(--navy); font-size:1.6rem;">Select Your Table</h2>
       <p style="font-size:0.84rem; color:var(--text-muted); margin:6px 0 14px;">Enter the table number printed on your QR stand</p>
-      <input type="number" id="table-input" min="1" max="99" placeholder="Table Number (e.g. 4)" style="text-align:center; font-size:1.2rem; font-weight:700;" />
-      <button type="button" class="btn-royal" onclick="saveTableNumber()">Confirm Table</button>
+      <input type="number" id="table-input" min="1" max="15" step="1" inputmode="numeric" placeholder="Table Number (1–15)"
+        oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (Number(this.value) > 15) this.value = '15'; hideTableWarning();"
+        style="text-align:center; font-size:1.2rem; font-weight:700;" />
+      <div id="table-warning-box" style="display:none; background:#FEF2F2; border:1.5px solid #DC2626; color:#B91C1C; padding:9px 12px; border-radius:10px; font-size:0.82rem; font-weight:700; margin-bottom:10px; text-align:center; line-height:1.4;"></div>
+      <button type="button" id="confirm-table-btn" class="btn-royal" onclick="saveTableNumber()">Confirm Table</button>
     </div>
   </div>
 
@@ -642,7 +656,7 @@
     const params = new URLSearchParams(window.location.search);
     const urlTbl = params.get("table") || params.get("t");
 
-    if (urlTbl && Number(urlTbl) > 0) {
+    if (urlTbl && /^\d+$/.test(String(urlTbl).trim()) && Number(urlTbl) >= 1 && Number(urlTbl) <= 15) {
       tableNumber = String(Number(urlTbl));
       try {
         localStorage.setItem("db_active_table", tableNumber);
@@ -677,28 +691,72 @@
     } catch (e) {}
   }
 
-  function openTableModal() {
+  function showTableWarning(msg) {
+    const box = document.getElementById("table-warning-box");
+    if (!box) return;
+    box.innerText = msg;
+    box.style.display = "block";
+  }
+
+  function hideTableWarning() {
+    const box = document.getElementById("table-warning-box");
+    if (box) box.style.display = "none";
+  }
+
+  function openTableModal(warnMsg) {
     document.getElementById("table-input").value = tableNumber || "";
+    if (warnMsg) showTableWarning(warnMsg);
+    else hideTableWarning();
     document.getElementById("table-modal").style.display = "flex";
     setTimeout(() => document.getElementById("table-input").focus(), 120);
   }
 
-  function saveTableNumber() {
-    const val = document.getElementById("table-input").value.trim();
-    if (!val || Number(val) <= 0) return alert("Please enter a valid table number!");
-    tableNumber = String(Number(val));
+  async function saveTableNumber() {
+    const rawVal = document.getElementById("table-input").value.trim();
+    if (!/^\d+$/.test(rawVal)) {
+      return showTableWarning("⚠️ Please enter a valid whole table number (1 to 15).");
+    }
+    const num = Number(rawVal);
+    if (!Number.isInteger(num) || num < 1 || num > 15) {
+      return showTableWarning("⚠️ Enter valid table number (only 1 to 15 allowed).");
+    }
+
+    const btn = document.getElementById("confirm-table-btn");
+    if (btn) { btn.disabled = true; btn.innerText = "Checking Table..."; }
+
     try {
-      localStorage.setItem("db_active_table", tableNumber);
-      localStorage.setItem("db_table_ts", String(Date.now()));
-    } catch (e) {}
-    const td = document.getElementById("table-display");
-    if (td) td.innerText = "🪑 Table #" + tableNumber;
-    closeModal("table-modal");
-    if (pendingOrderAfterTable) {
-      pendingOrderAfterTable = false;
-      placeOrder();
-    } else {
-      syncTableOrders();
+      const res = await fetch(`${DB_URL}/tableLocks/${num}.json`);
+      const lock = await res.json();
+      const myPhone = (document.getElementById("guest-phone")?.value || localStorage.getItem("db_guest_phone") || "").replace(/\D/g, "").trim();
+      const myName = (document.getElementById("guest-name")?.value || localStorage.getItem("db_guest_name") || "").trim().toLowerCase();
+
+      if (lock && lock.active) {
+        const samePhone = (myPhone && lock.guestPhone && String(lock.guestPhone).trim() === myPhone);
+        const sameName = (!myPhone && myName && lock.guestName && String(lock.guestName).trim().toLowerCase() === myName);
+        if (!samePhone && !sameName) {
+          return showTableWarning(`🔒 Table #${num} is currently locked by another guest! Please enter a valid table number (1–15) or ask staff.`);
+        }
+      }
+
+      tableNumber = String(num);
+      try {
+        localStorage.setItem("db_active_table", tableNumber);
+        localStorage.setItem("db_table_ts", String(Date.now()));
+      } catch (e) {}
+      const td = document.getElementById("table-display");
+      if (td) td.innerText = "🪑 Table #" + tableNumber;
+      hideTableWarning();
+      closeModal("table-modal");
+      if (pendingOrderAfterTable) {
+        pendingOrderAfterTable = false;
+        placeOrder();
+      } else {
+        syncTableOrders();
+      }
+    } catch (e) {
+      showTableWarning("⚠️ Network issue while checking table. Please try again.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "Confirm Table"; }
     }
   }
 
@@ -868,8 +926,13 @@
     const items = Object.values(cart);
     const count = items.reduce((s, x) => s + x.qty, 0);
     const total = items.reduce((s, x) => s + x.qty * x.price, 0);
-    if (count === 0) { bar.style.display = "none"; return; }
+    if (count === 0) {
+      bar.style.display = "none";
+      document.body.classList.remove("cart-open");
+      return;
+    }
     bar.style.display = "flex";
+    document.body.classList.add("cart-open");
     document.getElementById("bar-item-count").innerText = `${count} Item${count > 1 ? 's' : ''} Selected`;
     document.getElementById("bar-total").innerText = `₹${total}`;
   }
@@ -983,6 +1046,30 @@
     const btn = document.getElementById("place-order-btn");
     btn.disabled = true; btn.innerText = "Sending to Kitchen...";
 
+    // Final Table 1-15 & Lock Check (Rush-hour safety)
+    const tNum = Number(tableNumber);
+    if (!Number.isInteger(tNum) || tNum < 1 || tNum > 15) {
+      btn.disabled = false; btn.innerText = "✓ Send Order to Kitchen";
+      pendingOrderAfterTable = true;
+      closeModal("cart-modal");
+      return openTableModal("⚠️ Enter valid table number (only 1 to 15 allowed).");
+    }
+    try {
+      const lockRes = await fetch(`${DB_URL}/tableLocks/${tNum}.json`);
+      const lockData = await lockRes.json();
+      if (lockData && lockData.active) {
+        const samePhone = (lockData.guestPhone && String(lockData.guestPhone).trim() === guestPhone);
+        if (!samePhone) {
+          btn.disabled = false; btn.innerText = "✓ Send Order to Kitchen";
+          tableNumber = "";
+          try { localStorage.removeItem("db_active_table"); localStorage.removeItem("db_table_ts"); } catch (e) {}
+          pendingOrderAfterTable = true;
+          closeModal("cart-modal");
+          return openTableModal(`🔒 Table #${tNum} is currently occupied! Please enter another valid table number (1–15).`);
+        }
+      }
+    } catch (e) {}
+
     let verifiedTotal = 0;
     const verifiedParts = [];
     for (const x of items) {
@@ -1029,6 +1116,12 @@
       fetch(`${DB_URL}/customers/${guestPhone}.json`, {
         method: "PUT",
         body: JSON.stringify({ name: guestName, phone: guestPhone, date: dateStr })
+      }).catch(() => {});
+
+      // Lock this table (1-15) until Admin closes it
+      fetch(`${DB_URL}/tableLocks/${tNum}.json`, {
+        method: "PUT",
+        body: JSON.stringify({ active: true, guestName, guestPhone, lockedAt: now })
       }).catch(() => {});
 
       cart = {};
