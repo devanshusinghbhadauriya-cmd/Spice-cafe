@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Easy Bites  - Royal Owner Panel</title>
+  <title>Desi Bites - Royal Owner Panel</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #2A080C; --navy-light: #4A0E17; --cream: #F8F3E6;
+      --navy: #0B192C; --navy-light: #172A45; --cream: #F8F3E6;
       --cream-card: #FCF9F2; --gold: #C8A253; --gold-light: #E2C685;
-      --text-dark: #2B0B10; --text-muted: #5C6470;
+      --text-dark: #0F172A; --text-muted: #5C6470;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--cream); color: var(--text-dark); font-family: 'Plus Jakarta Sans', sans-serif; padding-bottom: 60px; }
 
     #pin-screen {
       position: fixed; inset: 0;
-      background: radial-gradient(circle at top, #5C111C 0%, var(--navy) 100%);
+      background: radial-gradient(circle at top, #1D3557 0%, var(--navy) 100%);
       display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 500;
     }
     .pin-card {
@@ -34,7 +34,7 @@
     }
 
     .admin-header {
-      background: radial-gradient(circle at top, #5C111C 0%, var(--navy) 100%);
+      background: radial-gradient(circle at top, #1D3557 0%, var(--navy) 100%);
       color: var(--gold-light); padding: 16px; text-align: center; border-bottom: 3px solid var(--gold);
     }
     .admin-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.1rem; font-weight: 700; letter-spacing: 2px; color: var(--gold-light); }
@@ -176,25 +176,25 @@
     }
     /* === 1. Dark Royal Navy & Gold Theme (Customer Side Match) === */
 body {
-  background: #2A080C !important;
+  background: #0B192C !important;
   color: #F8F3E6 !important;
 }
 .tabs {
-  background: #380A11 !important;
+  background: #112240 !important;
   border-bottom: 1.5px solid rgba(200,162,83,0.45) !important;
 }
 .tab-btn, .hist-pill, .filter-pill, .mode-pill {
-  background: #4A0E17 !important;
+  background: #172A45 !important;
   color: #E2C685 !important;
   border-color: rgba(200,162,83,0.6) !important;
 }
 .tab-btn.active, .hist-pill.active, .filter-pill.active, .mode-pill.active {
   background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%) !important;
-  color: #2A080C !important;
+  color: #0B192C !important;
   border-color: #FFF2CC !important;
 }
 .card {
-  background: linear-gradient(145deg, #4A0E17, #380A11) !important;
+  background: linear-gradient(145deg, #172A45, #112240) !important;
   border: 1.4px solid rgba(200,162,83,0.55) !important;
   color: #F8F3E6 !important;
   box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
@@ -203,12 +203,12 @@ body {
   color: #E2C685 !important;
 }
 .order-body {
-  background: rgba(42,8,12,0.65) !important;
+  background: rgba(11,25,44,0.65) !important;
   color: #F8F3E6 !important;
   border-color: rgba(200,162,83,0.4) !important;
 }
 input {
-  background: #4A0E17 !important;
+  background: #172A45 !important;
   color: #F8F3E6 !important;
   border-color: rgba(200,162,83,0.7) !important;
 }
@@ -217,7 +217,7 @@ input::placeholder {
 }
 /* Popups aur Cards ke andar ka text readable rakhne ke liye */
 .pin-card {
-  background: #4A0E17 !important;
+  background: #172A45 !important;
   color: #F8F3E6 !important;
 }
 .pin-card h1 {
@@ -227,7 +227,7 @@ input::placeholder {
   color: #FFF7DC;
 }
 .cat-select-grid, .cat-chip {
-  background: #380A11 !important;
+  background: #112240 !important;
   color: #E2C685 !important;
 }
 /* Golden Bill Request Card dark theme mein bhi standout kare */
@@ -350,13 +350,13 @@ input::placeholder {
 }
 /* White Photo button text dark hi rahe taaki dikhe */
 #menu-admin-list label[style*="background:#fff"] {
-  background: #4A0E17 !important;
+  background: #172A45 !important;
   color: #E2C685 !important;
   border-color: rgba(200,162,83,0.75) !important;
 }
 /* Reprint / Delete chhote white buttons readable */
 .card button[style*="background:#fff"] {
-  background: #4A0E17 !important;
+  background: #172A45 !important;
   color: #E2C685 !important;
   border-color: rgba(200,162,83,0.75) !important;
 }
@@ -382,17 +382,17 @@ input::placeholder {
   color: #CBD5E1 !important;
 }
 #menu-admin-list input[type="number"] {
-  background: #2A080C !important;
+  background: #0B192C !important;
   color: #FFF7DC !important;
   border: 1.5px solid #C8A253 !important;
 }
 #menu-admin-list button[onclick^="saveDish"] {
   background: linear-gradient(135deg, #E2C685 0%, #B88E3D 100%) !important;
-  color: #2A080C !important;
+  color: #0B192C !important;
   border: none !important;
 }
 #menu-admin-list label {
-  background: #4A0E17 !important;
+  background: #172A45 !important;
   color: #E2C685 !important;
   border: 1.2px solid rgba(200,162,83,0.8) !important;
 }
@@ -460,7 +460,7 @@ input::placeholder {
 /* White/Cream Box ke andar SAARA text DARK BLACK rakho */
 #bm-step-input > div:first-child,
 #bm-step-input > div:first-child * {
-  color: #2B0B10 !important;
+  color: #0F172A !important;
 }
 #bm-bill-no {
   color: #9A742C !important;
@@ -529,7 +529,7 @@ input::placeholder {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(145deg, #4A0E17, #380A11);
+  background: linear-gradient(145deg, #172A45, #112240);
   border: 1.4px solid rgba(200,162,83,0.65);
   border-radius: 12px;
   padding: 8px 12px;
@@ -545,7 +545,7 @@ input::placeholder {
   flex: 1;
   margin: 0 !important;
   padding: 7px 10px !important;
-  background: #2A080C !important;
+  background: #0B192C !important;
   color: #FFF7DC !important;
   border: 1.2px solid #C8A253 !important;
   border-radius: 8px !important;
@@ -556,7 +556,7 @@ input::placeholder {
 }
 /* === 9. Excel Export Bar (History Tab) === */
 .hist-export-box {
-  background: linear-gradient(145deg, #4A0E17, #380A11);
+  background: linear-gradient(145deg, #172A45, #112240);
   border: 1.4px solid rgba(200,162,83,0.65);
   border-radius: 12px;
   padding: 10px 12px;
@@ -578,7 +578,7 @@ input::placeholder {
 .hist-export-row input[type="date"] {
   margin: 0 !important;
   padding: 7px 8px !important;
-  background: #2A080C !important;
+  background: #0B192C !important;
   color: #FFF7DC !important;
   border: 1.2px solid #C8A253 !important;
   border-radius: 8px !important;
@@ -613,7 +613,7 @@ input::placeholder {
     </div>
   </div>
 
-  <div id="master-pin-modal" style="display:none; position:fixed; inset:0; background:rgba(42,8,12,0.82); justify-content:center; align-items:center; padding:20px; z-index:600;">
+  <div id="master-pin-modal" style="display:none; position:fixed; inset:0; background:rgba(11,25,44,0.82); justify-content:center; align-items:center; padding:20px; z-index:600;">
     <div class="pin-card">
       <h1 style="font-size:2.1rem;">🔒 Owner Vault</h1>
       <p style="font-size:0.85rem; color:var(--text-muted); margin:6px 0 14px;">Enter Owner Email & Password</p>
@@ -625,7 +625,7 @@ input::placeholder {
   </div>
 
   <!-- 2-Step Bill Generator & Thermal Slip Preview Modal -->
-  <div id="bill-gen-modal" style="display:none; position:fixed; inset:0; background:rgba(42,8,12,0.84); justify-content:center; align-items:center; padding:14px; z-index:650; overflow-y:auto;">
+  <div id="bill-gen-modal" style="display:none; position:fixed; inset:0; background:rgba(11,25,44,0.84); justify-content:center; align-items:center; padding:14px; z-index:650; overflow-y:auto;">
     <div class="card" style="width:100%; max-width:410px; max-height:92vh; overflow-y:auto; border:2px solid var(--gold); margin:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div class="section-title" style="margin:0;" id="bm-title">🧾 Generate Table Bill</div>
@@ -635,7 +635,7 @@ input::placeholder {
       <!-- Step 1: GST, Charges & Payment Mode Input -->
       <div id="bm-step-input">
         <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid var(--gold); font-size:0.82rem; margin-bottom:10px; line-height:1.5;">
-          <div><b id="bm-rest-name">Easy Bites  Restaurant</b> • <span id="bm-bill-no" style="color:#9A742C; font-weight:800;"></span></div>
+          <div><b id="bm-rest-name">Desi Bites Restaurant</b> • <span id="bm-bill-no" style="color:#9A742C; font-weight:800;"></span></div>
           <div id="bm-tax-ids" style="font-size:0.74rem; color:var(--text-muted);"></div>
           <div style="margin-top:4px; color:var(--navy); font-weight:700;" id="bm-guest-line"></div>
           <div style="margin-top:6px; padding-top:6px; border-top:1px dashed rgba(200,162,83,0.5);" id="bm-items-list"></div>
@@ -685,7 +685,7 @@ input::placeholder {
     <div id="global-bill-banner" class="bill-alert-banner" onclick="showTab('pending')"></div>
 
     <div class="admin-header">
-      <h1>Easy Bites  Restaurant</h1>
+      <h1>Desi Bites Restaurant</h1>
       <p>Owner Control & Live Kitchen Counter</p>
       <button type="button" onclick="playSaGaPaSa(false)" style="margin-top:8px; background:rgba(200,162,83,0.2); border:1px solid var(--gold); color:var(--gold-light); padding:4px 12px; border-radius:99px; font-size:0.75rem; cursor:pointer;">
         🔔 Test Sa-Ga-Pa-Sa Bell
@@ -699,7 +699,7 @@ input::placeholder {
       <button type="button" class="tab-btn" id="t-owner" onclick="showTab('owner')">🔒 Owner</button>
     </div>
 
-    <div id="owner-sub-bar" style="display:none; background:#4A0E17; padding:10px 12px; border-bottom:2px solid var(--gold); position:sticky; top:48px; z-index:45;">
+    <div id="owner-sub-bar" style="display:none; background:#172A45; padding:10px 12px; border-bottom:2px solid var(--gold); position:sticky; top:48px; z-index:45;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:0.75rem; color:var(--gold-light); font-weight:700; letter-spacing:1px;">✦ OWNER VAULT UNLOCKED</span>
         <button type="button" onclick="lockOwnerVault()" style="background:#b91c1c; color:#fff; border:none; padding:3px 10px; border-radius:99px; font-size:0.72rem; font-weight:700; cursor:pointer;">🔒 Lock Now</button>
@@ -781,7 +781,7 @@ input::placeholder {
     <div class="container" id="sec-settings" style="display:none;">
       <div class="card">
         <div class="section-title">🧾 Restaurant Bill Header Setup</div>
-        <input type="text" id="cfg-rest-name" placeholder="Restaurant Name (e.g. Easy Bites  Restaurant)" />
+        <input type="text" id="cfg-rest-name" placeholder="Restaurant Name (e.g. Desi Bites Restaurant)" />
         <input type="text" id="cfg-rest-addr" placeholder="Address / City (e.g. Main Market, Meerut)" />
         <input type="text" id="cfg-gst-no" placeholder="GSTIN No. (Optional)" />
         <input type="text" id="cfg-fssai-no" placeholder="FSSAI License No. (Optional)" />
@@ -853,8 +853,8 @@ input::placeholder {
     </div>
   </div>
   <script>
-    const DB_URL = "https://easy-bites-908db-default-rtdb.firebaseio.com";
-  const API_KEY = "AIzaSyBcpLD_E1jGQqWEDdGwvqwCKxeybvkT3Nk";
+    const DB_URL = "https://restraunt-95119-default-rtdb.firebaseio.com";
+  const API_KEY = "AIzaSyD-_-iaM2jtcZW9XrEAUn8xc9uWf__7dKs";
   const DEFAULT_IMG = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=80";
   const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
@@ -924,7 +924,7 @@ input::placeholder {
   let pendingSessionsMap = {};
   let activeBillSession = null;
   let selectedPayMode = "Online";
-  let billConfig = { restName: "Easy Bites  Restaurant", restAddr: "Pure Vegetarian Royal Dining", gstNo: "", fssaiNo: "", nextBillNo: 1, lastBillDate: "" };
+  let billConfig = { restName: "Desi Bites Restaurant", restAddr: "Pure Vegetarian Royal Dining", gstNo: "", fssaiNo: "", nextBillNo: 1, lastBillDate: "" };
 
 function getTodayDateKey() {
   const d = new Date();
@@ -1119,7 +1119,7 @@ function formatDailyBillNo(seq) {
 
   async function saveBillSettings() {
       billConfig = {
-      restName: document.getElementById("cfg-rest-name").value.trim() || "Easy Bites  Restaurant",
+      restName: document.getElementById("cfg-rest-name").value.trim() || "Desi Bites Restaurant",
       restAddr: document.getElementById("cfg-rest-addr").value.trim() || "Pure Vegetarian Dining",
       gstNo: document.getElementById("cfg-gst-no").value.trim().toUpperCase(),
       fssaiNo: document.getElementById("cfg-fssai-no").value.trim(),
@@ -1214,7 +1214,7 @@ function formatDailyBillNo(seq) {
                 <span class="table-tag" style="${isRush ? 'background:#DC2626; color:#fff;' : ''}">Table #${esc(o.table)}${o.guestName ? ` • ${esc(o.guestName)}` : ''}</span>
                 <span class="order-meta" style="${isRush ? 'color:#B91C1C;' : ''}">₹${o.total} • ${esc(o.time)}</span>
               </div>
-              ${o.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${esc(o.guestPhone)}</div>` : ''}
+              
               <div class="order-body">${esc(o.items)}</div>
               <button type="button" class="btn-gold" onclick="markOrderServed('${k}')">✓ Mark as Served</button>
             </div>`;
@@ -1252,10 +1252,10 @@ function formatDailyBillNo(seq) {
           return `
             <div class="${hasBillReq ? 'bill-golden-card' : 'card'}">
               <div class="order-header">
-                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#2A080C;' : ''}">${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${esc(t.table)} • ${esc(t.guestName)}</span>
+                <span class="table-tag" style="${hasBillReq ? 'background:#B88E3D; color:#0B192C;' : ''}">${hasBillReq ? '🔔 BILL REQUESTED • ' : ''}Table #${esc(t.table)} • ${esc(t.guestName)}</span>
                 <span class="order-meta">Food: ₹${t.foodTotal} • ${esc(t.lastTime)}</span>
               </div>
-              ${t.guestPhone ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📱 ${esc(t.guestPhone)}</div>` : ''}
+              
               <div class="order-body">• ${t.itemsList.length > 0 ? t.itemsList.map(i => `${esc(i.text)} (₹${i.price})`).join("<br>• ") : "Items served"}</div>
               ${actionArea}
             </div>`;
@@ -1443,7 +1443,7 @@ function formatDailyBillNo(seq) {
 
     const d = sess.billDraft;
     const c = d.calc || { sub: 0, gstPct: 0, gstAmt: 0, packAmt: 0, extraAmt: 0, grandTotal: 0 };
-    const cleanRest = String(billConfig.restName || "Easy Bites ").replace(/[*_~`]/g, "").trim();
+    const cleanRest = String(billConfig.restName || "Desi Bites ").replace(/[*_~`]/g, "").trim();
     const itemsTxt = (sess.itemsList || [])
       .map(i => `• ${String(i.text || "").replace(/[*_~`]/g, "")} - ₹${Number(i.price) || 0}`)
       .join("\n");
@@ -1680,53 +1680,7 @@ Thank you for dining with us! 🙏`;
       }).join("");
     }
   }
-  
 
-  function toggleInlineCatBox() {
-    const box = document.getElementById("inline-cat-box");
-    if (!box) return;
-    const isHidden = (box.style.display === "none" || !box.style.display);
-    box.style.display = isHidden ? "flex" : "none";
-    if (isHidden) {
-      const inp = document.getElementById("new-cat-name");
-      if (inp) inp.focus();
-    }
-  }
-
-  function renderCategoryUI() {
-    const pillsBox = document.getElementById("add-cat-pills"), filterBar = document.getElementById("admin-cat-filter-bar");
-    if (pillsBox) {
-      let pillsHTML = categoriesList.map((c, idx) => {
-        const safe = esc(String(c).replace(/'/g, "\\'"));
-        return `<span class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;" onclick="selectNewDishCat('${safe}')">${esc(c)} <span onclick="event.stopPropagation(); deleteCategory(${idx})" title="Remove" style="color:#dc2626; font-weight:900; font-size:0.95rem; line-height:1;">×</span></span>`;
-      }).join("");
-      pillsHTML += `<button type="button" class="cat-pick-pill" style="background:linear-gradient(135deg,#E2C685,#B88E3D); color:#2A080C; border-color:#FFF2CC; font-weight:800;" onclick="toggleInlineCatBox()">+ Add Category</button>`;
-      pillsBox.innerHTML = pillsHTML;
-    }
-    if (filterBar) {
-      const totalCount = Object.keys(menuData).length, bestCount = Object.values(menuData).filter(d => d && d.isBestseller).length;
-      let html = `<button type="button" class="filter-pill ${selectedAdminFilter === 'ALL' ? 'active' : ''}" onclick="setAdminFilter('ALL')">All (${totalCount})</button>`;
-      html += `<button type="button" class="filter-pill ${selectedAdminFilter === 'BEST' ? 'active' : ''}" onclick="setAdminFilter('BEST')">★ Bestsellers (${bestCount})</button>`;
-      html += categoriesList.map(c => {
-        const count = Object.values(menuData).filter(d => d && d.cat === c).length, safe = esc(String(c).replace(/'/g, "\\'"));
-        return `<button type="button" class="filter-pill ${selectedAdminFilter === c ? 'active' : ''}" onclick="setAdminFilter('${safe}')">${esc(c)} (${count})</button>`;
-      }).join("");
-      filterBar.innerHTML = html;
-    }
-  }
-
-  async function addCategory() {
-    const inp = document.getElementById("new-cat-name"), val = inp.value.trim();
-    if (!val) return alert("Enter category name!");
-    if (categoriesList.some(c => c.toLowerCase() === val.toLowerCase())) return alert("Category already exists!");
-    categoriesList.push(val);
-    await fetch(`${DB_URL}/categories.json`, { method: "PUT", body: JSON.stringify(categoriesList) });
-    inp.value = "";
-    selectedNewCat = val;
-    document.getElementById("inline-cat-box").style.display = "none";
-    renderCategoryUI();
-    alert("Category added!");
-  }
     async function loadCategories() {
     try {
       const res = await fetch(`${DB_URL}/categories.json`);
@@ -1765,7 +1719,7 @@ Thank you for dining with us! 🙏`;
         const safe = esc(String(c).replace(/'/g, "\\'"));
         return `<span class="cat-pick-pill ${selectedNewCat === c ? 'selected' : ''}" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;" onclick="selectNewDishCat('${safe}')">${esc(c)} <span onclick="event.stopPropagation(); deleteCategory(${idx})" title="Remove" style="color:#dc2626; font-weight:900; font-size:0.95rem; line-height:1;">×</span></span>`;
       }).join("");
-      pillsHTML += `<button type="button" class="cat-pick-pill" style="background:linear-gradient(135deg,#E2C685,#B88E3D); color:#2A080C; border-color:#FFF2CC; font-weight:800;" onclick="toggleInlineCatBox()">+ Add Category</button>`;
+      pillsHTML += `<button type="button" class="cat-pick-pill" style="background:linear-gradient(135deg,#E2C685,#B88E3D); color:#0B192C; border-color:#FFF2CC; font-weight:800;" onclick="toggleInlineCatBox()">+ Add Category</button>`;
       pillsBox.innerHTML = pillsHTML;
     }
     if (filterBar) {
@@ -2043,7 +1997,7 @@ Thank you for dining with us! 🙏`;
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <div>
               <b style="color:var(--navy); font-size:0.98rem;">👤 ${esc(g.name)}</b>
-              <div style="font-size:0.78rem; color:var(--text-muted);">📱 ${esc(g.phone)} • <span style="color:#15803D; font-weight:800;">${g.visits.length} Visits</span> ▼</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);"><span style="color:#15803D; font-weight:800;">${g.visits.length} Visits</span> ▼</div>
             </div>
             <div style="text-align:right;">
               <div style="font-weight:800; font-size:1.05rem; color:#9A742C;">₹${g.totalSpend}</div>
